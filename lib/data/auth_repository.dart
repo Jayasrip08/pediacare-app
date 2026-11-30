@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -21,6 +22,7 @@ class AuthRepository {
 
   Future<AuthResponse> signInWithGoogle() async {
     final GoogleSignIn googleSignIn = GoogleSignIn(
+      clientId: kIsWeb ? AppConfig.googleWebClientId : null,
       serverClientId: AppConfig.googleWebClientId,
     );
     final googleUser = await googleSignIn.signIn();

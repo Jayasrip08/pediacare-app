@@ -20,8 +20,8 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
   int _currentNavIndex = 0;
 
   void _showChildPicker(BuildContext context) {
-    final children = ref.watch(childrenProvider).valueOrNull ?? ref.watch(localChildrenProvider);
-    final selectedId = ref.watch(selectedChildIdProvider);
+    final List<Child> children = ref.read(childrenProvider).valueOrNull ?? ref.read(localChildrenProvider);
+    final selectedId = ref.read(selectedChildIdProvider);
 
     showModalBottomSheet(
       context: context,
