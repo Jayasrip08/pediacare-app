@@ -399,8 +399,11 @@ class ClinicScreen extends ConsumerWidget {
                     confirmLabel: 'Sign Out',
                   );
                   if (ok && context.mounted) {
+                    await ref.read(authRepositoryProvider).signOut();
                     ref.read(currentUserRoleProvider.notifier).state = null;
-                    context.go('/choose-role');
+                    if (context.mounted) {
+                      context.go('/choose-role');
+                    }
                   }
                 },
               ),

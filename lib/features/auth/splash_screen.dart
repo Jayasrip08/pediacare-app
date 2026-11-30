@@ -2,9 +2,12 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../../models/models.dart';
+import '../../providers.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -105,9 +108,41 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
     });
   }
 
-  void _proceed() {
-    if (!mounted) return;
-    context.go('/onboarding');
+  bool _proceeding = false;
+
+  Future<void> _proceed() async {
+    if (_proceeding || !mounted) return;
+    _proceeding = true;
+
+    final session = Supabase.instance.client.auth.currentSession;
+    final user = session?.user;
+    if (user != null) {
+      try {
+        final profile = await ref.read(authRepositoryProvider).fetchProfile(user.id);
+        if (mounted) {
+          if (profile != null && profile.role == UserRole.doctor) {
+            ref.read(currentUserRoleProvider.notifier).state = UserRole.doctor;
+            ref.read(activeDoctorIdProvider.notifier).state = user.id;
+            context.go('/doctor/dashboard');
+            return;
+          } else {
+            ref.read(currentUserRoleProvider.notifier).state = UserRole.parent;
+            context.go('/parent/home');
+            return;
+          }
+        }
+      } catch (_) {
+        if (mounted) {
+          ref.read(currentUserRoleProvider.notifier).state = UserRole.parent;
+          context.go('/parent/home');
+          return;
+        }
+      }
+    }
+
+    if (mounted) {
+      context.go('/onboarding');
+    }
   }
 
   @override
@@ -122,7 +157,7 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
       backgroundColor: Colors.white,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: _proceed,
+        onTap: () => _proceed(),
         child: Stack(
           children: [
             // Top soft subtle glow

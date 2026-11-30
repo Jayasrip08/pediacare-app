@@ -328,10 +328,13 @@ class _DoctorDashboardScreenState extends ConsumerState<DoctorDashboardScreen> {
             ListTile(
               leading: const Icon(Icons.logout_rounded, color: Colors.red),
               title: const Text('Sign Out'),
-              onTap: () {
-                ref.read(currentUserRoleProvider.notifier).state = null;
+              onTap: () async {
                 Navigator.pop(context);
-                context.go('/choose-role');
+                await ref.read(authRepositoryProvider).signOut();
+                ref.read(currentUserRoleProvider.notifier).state = null;
+                if (context.mounted) {
+                  context.go('/choose-role');
+                }
               },
             ),
           ],

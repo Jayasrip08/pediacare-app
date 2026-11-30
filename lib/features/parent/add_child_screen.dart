@@ -210,12 +210,19 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
           ref.read(localChildrenProvider.notifier).addChild(savedChild);
           ref.read(selectedChildIdProvider.notifier).state = savedChild.id;
         } catch (e) {
+          debugPrint('Error saving child to Supabase: $e');
           ref.read(localChildrenProvider.notifier).addChild(newChild);
           ref.read(selectedChildIdProvider.notifier).state = childId;
+          if (mounted) {
+            showToast(context, 'Note: Saved in local memory. Database error: ${e.toString().split('\n').first}');
+          }
         }
       } else {
         ref.read(localChildrenProvider.notifier).addChild(newChild);
         ref.read(selectedChildIdProvider.notifier).state = childId;
+        if (mounted) {
+          showToast(context, 'Guest mode: Please log in to permanently save to database');
+        }
       }
       ref.invalidate(childrenProvider);
       ref.invalidate(selectedChildProvider);

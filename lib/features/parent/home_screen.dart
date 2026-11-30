@@ -392,9 +392,14 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
             ListTile(
               leading: const Icon(Icons.logout_rounded, color: Colors.red),
               title: const Text('Sign Out'),
-              onTap: () {
+              onTap: () async {
                 Navigator.pop(context);
-                context.go('/choose-role');
+                await ref.read(authRepositoryProvider).signOut();
+                ref.read(currentUserRoleProvider.notifier).state = null;
+                ref.invalidate(childrenProvider);
+                if (context.mounted) {
+                  context.go('/choose-role');
+                }
               },
             ),
           ],
