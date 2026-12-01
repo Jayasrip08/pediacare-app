@@ -4,9 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
-import '../../core/utils.dart';
 import '../../core/widgets.dart';
-import '../../models/department_models.dart';
 import '../../models/models.dart';
 import '../../providers.dart';
 
@@ -14,7 +12,8 @@ class DoctorRegisterScreen extends ConsumerStatefulWidget {
   const DoctorRegisterScreen({super.key});
 
   @override
-  ConsumerState<DoctorRegisterScreen> createState() => _DoctorRegisterScreenState();
+  ConsumerState<DoctorRegisterScreen> createState() =>
+      _DoctorRegisterScreenState();
 }
 
 class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
@@ -99,7 +98,8 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
         _clinicVerificationError = null;
       } else {
         _verifiedClinic = null;
-        _clinicVerificationError = 'No clinic found matching code "$code". Check with your clinic administrator or register a new clinic.';
+        _clinicVerificationError =
+            'No clinic found matching code "$code". Check with your clinic administrator or register a new clinic.';
       }
     });
   }
@@ -108,7 +108,9 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (!_isNewClinic && _verifiedClinic == null) {
-      showToast(context, 'Please verify a valid Clinic Join Code before proceeding', error: true);
+      showToast(
+          context, 'Please verify a valid Clinic Join Code before proceeding',
+          error: true);
       return;
     }
 
@@ -129,7 +131,9 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
           id: targetClinicId,
           doctorId: newDoctorId,
           name: _newClinicNameCtrl.text.trim(),
-          address: _newClinicAddressCtrl.text.trim().isEmpty ? 'Medical Center' : _newClinicAddressCtrl.text.trim(),
+          address: _newClinicAddressCtrl.text.trim().isEmpty
+              ? 'Medical Center'
+              : _newClinicAddressCtrl.text.trim(),
           phone: _phoneCtrl.text.trim(),
           joinCode: generatedCode,
           openTime: '09:00',
@@ -138,11 +142,15 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
           department: ClinicDepartment.pediatrics,
           availableDepartments: const [ClinicDepartment.pediatrics],
         );
-        ref.read(localClinicsProvider.notifier).setClinic(newDoctorId, newClinic);
+        ref
+            .read(localClinicsProvider.notifier)
+            .setClinic(newDoctorId, newClinic);
       } else {
         targetClinicId = _verifiedClinic!.id;
         // Associate this doctor with the verified clinic
-        ref.read(localClinicsProvider.notifier).registerDoctorToClinic(newDoctorId, _verifiedClinic!);
+        ref
+            .read(localClinicsProvider.notifier)
+            .registerDoctorToClinic(newDoctorId, _verifiedClinic!);
       }
 
       final newDoctor = DoctorAccount(
@@ -152,7 +160,9 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
         pin: _pinCtrl.text.trim(),
         specialty: _selectedSpecialty,
         regNo: _regNoCtrl.text.trim(),
-        phone: _phoneCtrl.text.trim().isEmpty ? '+91 98400 00000' : _phoneCtrl.text.trim(),
+        phone: _phoneCtrl.text.trim().isEmpty
+            ? '+91 98400 00000'
+            : _phoneCtrl.text.trim(),
         avatarPath: 'assets/images/avatar_doctor.png',
         clinicId: targetClinicId,
       );
@@ -168,7 +178,8 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
       ref.invalidate(myClinicProvider);
 
       if (mounted) {
-        showToast(context, 'Welcome, $formattedName! Doctor workspace activated with RBAC.');
+        showToast(context,
+            'Welcome, $formattedName! Doctor workspace activated with RBAC.');
         context.go('/doctor/dashboard');
       }
     } catch (e) {
@@ -189,8 +200,11 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/login?role=doctor'),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              size: 20, color: AppColors.ink),
+          onPressed: () => context.canPop()
+              ? context.pop()
+              : context.go('/login?role=doctor'),
         ),
         centerTitle: true,
         title: const BrandMark(size: 34, showName: true, light: false),
@@ -221,10 +235,12 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                         width: 50,
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF7C3AED).withValues(alpha: 0.15),
+                          color:
+                              const Color(0xFF7C3AED).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.medical_services_rounded, color: Color(0xFF7C3AED), size: 26),
+                        child: const Icon(Icons.medical_services_rounded,
+                            color: Color(0xFF7C3AED), size: 26),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -233,12 +249,18 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                           children: [
                             Text(
                               'Doctor Registration',
-                              style: AppText.h2.copyWith(fontSize: 18, fontWeight: FontWeight.w800, color: const Color(0xFF5B21B6)),
+                              style: AppText.h2.copyWith(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF5B21B6)),
                             ),
                             const SizedBox(height: 3),
                             const Text(
                               'Register with your clinical credentials and link to your clinic practice.',
-                              style: TextStyle(fontSize: 12, color: Color(0xFF6B21A8), height: 1.25),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: Color(0xFF6B21A8),
+                                  height: 1.25),
                             ),
                           ],
                         ),
@@ -257,12 +279,14 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                         color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.local_hospital_rounded, color: AppColors.primary, size: 16),
+                      child: const Icon(Icons.local_hospital_rounded,
+                          color: AppColors.primary, size: 16),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '1. Clinic Practice Affiliation',
-                      style: AppText.h3.copyWith(fontSize: 15.5, fontWeight: FontWeight.w800),
+                      style: AppText.h3.copyWith(
+                          fontSize: 15.5, fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -285,13 +309,16 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                           decoration: const InputDecoration(
                             labelText: 'Clinic Join Code *',
                             hintText: 'e.g. MEERA24, KARTHIK08',
-                            prefixIcon: Icon(Icons.vpn_key_rounded, color: AppColors.primary),
+                            prefixIcon: Icon(Icons.vpn_key_rounded,
+                                color: AppColors.primary),
                           ),
                           onChanged: (_) => _verifyClinicCode(),
                           validator: (v) {
                             if (_isNewClinic) return null;
-                            if (v == null || v.trim().isEmpty) return 'Enter clinic code';
-                            if (_verifiedClinic == null) return 'Verify a valid clinic code';
+                            if (v == null || v.trim().isEmpty)
+                              return 'Enter clinic code';
+                            if (_verifiedClinic == null)
+                              return 'Verify a valid clinic code';
                             return null;
                           },
                         ),
@@ -303,12 +330,19 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.lavender,
                             foregroundColor: AppColors.primary,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14)),
                           ),
                           onPressed: _verifyClinicCode,
                           child: _isVerifyingCode
-                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                              : const Text('Verify', style: TextStyle(fontWeight: FontWeight.w800)),
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2))
+                              : const Text('Verify',
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.w800)),
                         ),
                       ),
                     ],
@@ -322,11 +356,13 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.mintSoft.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: AppColors.mint.withValues(alpha: 0.6)),
+                        border: Border.all(
+                            color: AppColors.mint.withValues(alpha: 0.6)),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.check_circle_rounded, color: AppColors.mint, size: 22),
+                          const Icon(Icons.check_circle_rounded,
+                              color: AppColors.mint, size: 22),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Column(
@@ -334,12 +370,15 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                               children: [
                                 Text(
                                   _verifiedClinic!.name,
-                                  style: AppText.bodyBold.copyWith(fontSize: 13.5, color: const Color(0xFF065F46)),
+                                  style: AppText.bodyBold.copyWith(
+                                      fontSize: 13.5,
+                                      color: const Color(0xFF065F46)),
                                 ),
                                 if (_verifiedClinic!.address != null)
                                   Text(
                                     _verifiedClinic!.address!,
-                                    style: const TextStyle(fontSize: 11, color: Color(0xFF047857)),
+                                    style: const TextStyle(
+                                        fontSize: 11, color: Color(0xFF047857)),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -347,12 +386,17 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(6),
                             ),
-                            child: const Text('VERIFIED', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: AppColors.mint)),
+                            child: const Text('VERIFIED',
+                                style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.mint)),
                           ),
                         ],
                       ),
@@ -367,12 +411,16 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.error_outline_rounded, color: Color(0xFFDC2626), size: 18),
+                          const Icon(Icons.error_outline_rounded,
+                              color: Color(0xFFDC2626), size: 18),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               _clinicVerificationError!,
-                              style: const TextStyle(fontSize: 11.5, color: Color(0xFFB91C1C), fontWeight: FontWeight.w500),
+                              style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: Color(0xFFB91C1C),
+                                  fontWeight: FontWeight.w500),
                             ),
                           ),
                         ],
@@ -388,7 +436,10 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                       hintText: 'e.g. Star Pediatric Care Clinic',
                       prefixIcon: Icon(Icons.business_rounded),
                     ),
-                    validator: (v) => _isNewClinic && (v == null || v.trim().isEmpty) ? 'Enter clinic name' : null,
+                    validator: (v) =>
+                        _isNewClinic && (v == null || v.trim().isEmpty)
+                            ? 'Enter clinic name'
+                            : null,
                   ),
                   const SizedBox(height: 10),
                   TextFormField(
@@ -398,7 +449,10 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                       hintText: 'e.g. 142 Anna Salai, Chennai',
                       prefixIcon: Icon(Icons.location_on_outlined),
                     ),
-                    validator: (v) => _isNewClinic && (v == null || v.trim().isEmpty) ? 'Enter address' : null,
+                    validator: (v) =>
+                        _isNewClinic && (v == null || v.trim().isEmpty)
+                            ? 'Enter address'
+                            : null,
                   ),
                 ],
 
@@ -419,7 +473,10 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                     const Expanded(
                       child: Text(
                         'I am registering an independent new clinic practice (No code needed)',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.ink),
+                        style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink),
                       ),
                     ),
                   ],
@@ -435,12 +492,14 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                         color: const Color(0xFF7C3AED).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.badge_rounded, color: Color(0xFF7C3AED), size: 16),
+                      child: const Icon(Icons.badge_rounded,
+                          color: Color(0xFF7C3AED), size: 16),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '2. Doctor Login Credentials',
-                      style: AppText.h3.copyWith(fontSize: 15.5, fontWeight: FontWeight.w800),
+                      style: AppText.h3.copyWith(
+                          fontSize: 15.5, fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -454,7 +513,9 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                     hintText: 'e.g. Dr. Rajesh Sharma',
                     prefixIcon: Icon(Icons.person_outline_rounded),
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter doctor name' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Enter doctor name'
+                      : null,
                 ),
                 const SizedBox(height: 12),
 
@@ -486,13 +547,17 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                     hintText: 'e.g. 581920',
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     suffixIcon: IconButton(
-                      icon: Icon(_obscurePin ? Icons.visibility_off : Icons.visibility),
-                      onPressed: () => setState(() => _obscurePin = !_obscurePin),
+                      icon: Icon(_obscurePin
+                          ? Icons.visibility_off
+                          : Icons.visibility),
+                      onPressed: () =>
+                          setState(() => _obscurePin = !_obscurePin),
                     ),
                   ),
                   validator: (v) {
                     if (v == null || v.trim().isEmpty) return 'Enter PIN';
-                    if (v.trim().length != 6) return 'PIN must be exactly 6 digits';
+                    if (v.trim().length != 6)
+                      return 'PIN must be exactly 6 digits';
                     return null;
                   },
                 ),
@@ -519,12 +584,14 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                         color: AppColors.mint.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Icon(Icons.verified_user_rounded, color: AppColors.mint, size: 16),
+                      child: const Icon(Icons.verified_user_rounded,
+                          color: AppColors.mint, size: 16),
                     ),
                     const SizedBox(width: 8),
                     Text(
                       '3. Clinical Specialty & License',
-                      style: AppText.h3.copyWith(fontSize: 15.5, fontWeight: FontWeight.w800),
+                      style: AppText.h3.copyWith(
+                          fontSize: 15.5, fontWeight: FontWeight.w800),
                     ),
                   ],
                 ),
@@ -538,22 +605,27 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                     hintText: 'e.g. MCI-TN-48201',
                     prefixIcon: Icon(Icons.card_membership_rounded),
                   ),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter Medical Council Reg. No.' : null,
+                  validator: (v) => (v == null || v.trim().isEmpty)
+                      ? 'Enter Medical Council Reg. No.'
+                      : null,
                 ),
                 const SizedBox(height: 12),
 
                 // Clinical Specialty Dropdown
                 DropdownButtonFormField<String>(
-                  value: _selectedSpecialty,
+                  initialValue: _selectedSpecialty,
                   isExpanded: true,
                   decoration: const InputDecoration(
                     labelText: 'Clinical Specialty *',
                     prefixIcon: Icon(Icons.medical_services_outlined),
                   ),
                   items: _specialties.map((s) {
-                    return DropdownMenuItem(value: s, child: Text(s, style: const TextStyle(fontSize: 13)));
+                    return DropdownMenuItem(
+                        value: s,
+                        child: Text(s, style: const TextStyle(fontSize: 13)));
                   }).toList(),
-                  onChanged: (v) => setState(() => _selectedSpecialty = v ?? _selectedSpecialty),
+                  onChanged: (v) => setState(
+                      () => _selectedSpecialty = v ?? _selectedSpecialty),
                 ),
                 const SizedBox(height: 28),
 
@@ -564,15 +636,23 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                   child: FilledButton.icon(
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16)),
                     ),
                     onPressed: _submitting ? null : _handleRegister,
                     icon: _submitting
-                        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                                color: Colors.white, strokeWidth: 2))
                         : const Icon(Icons.how_to_reg_rounded),
                     label: Text(
-                      _submitting ? 'Registering Doctor...' : 'Complete Doctor Registration',
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      _submitting
+                          ? 'Registering Doctor...'
+                          : 'Complete Doctor Registration',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 16),
                     ),
                   ),
                 ),
@@ -584,7 +664,10 @@ class _DoctorRegisterScreenState extends ConsumerState<DoctorRegisterScreen> {
                     onPressed: () => context.go('/login?role=doctor'),
                     child: const Text(
                       'Already registered? Sign In to Doctor Portal',
-                      style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary, fontSize: 13.5),
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                          fontSize: 13.5),
                     ),
                   ),
                 ),

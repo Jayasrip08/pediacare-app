@@ -593,11 +593,6 @@ class _TwinFacesPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final scale = size.height / 100.0;
-    final strokePaint = Paint()
-      ..color = AppColors.primaryDark
-      ..strokeWidth = 3.5 * scale
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
 
     final whiteStroke = Paint()
       ..color = Colors.white

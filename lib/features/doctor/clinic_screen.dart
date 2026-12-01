@@ -7,9 +7,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/config.dart';
 import '../../core/theme.dart';
-import '../../core/utils.dart';
 import '../../core/widgets.dart';
-import '../../models/department_models.dart';
 import '../../models/models.dart';
 import '../../providers.dart';
 import 'doctor_bottom_nav.dart';

@@ -84,8 +84,6 @@ class _DermaComparisonCard extends StatefulWidget {
 }
 
 class _DermaComparisonCardState extends State<_DermaComparisonCard> {
-  bool _showAfter = true;
-
   @override
   Widget build(BuildContext context) {
     final c = widget.item;

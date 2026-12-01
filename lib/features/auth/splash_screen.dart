@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/theme.dart';
-import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../providers.dart';
 

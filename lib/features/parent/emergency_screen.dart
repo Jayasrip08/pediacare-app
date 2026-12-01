@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/theme.dart';
-import '../../core/widgets.dart';
 import '../../providers.dart';
 
 class EmergencyScreen extends ConsumerStatefulWidget {
@@ -14,10 +13,17 @@ class EmergencyScreen extends ConsumerStatefulWidget {
   ConsumerState<EmergencyScreen> createState() => _EmergencyScreenState();
 }
 
-class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTickerProviderStateMixin {
+class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
+    with SingleTickerProviderStateMixin {
   late final TabController _firstAidTabController;
 
-  final List<String> _guides = ['Choking', 'Febrile Seizures', 'Poisoning', 'Anaphylaxis', 'Burns'];
+  final List<String> _guides = [
+    'Choking',
+    'Febrile Seizures',
+    'Poisoning',
+    'Anaphylaxis',
+    'Burns'
+  ];
 
   @override
   void initState() {
@@ -50,7 +56,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
   void _showMedicalIdQr() {
     final selectedChild = ref.read(selectedChildProvider).valueOrNull;
     final allChildren = ref.read(childrenProvider).valueOrNull ?? const [];
-    final currentChild = selectedChild ?? (allChildren.isNotEmpty ? allChildren.first : null);
+    final currentChild =
+        selectedChild ?? (allChildren.isNotEmpty ? allChildren.first : null);
 
     showModalBottomSheet(
       context: context,
@@ -66,7 +73,9 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
             Container(
               width: 44,
               height: 4,
-              decoration: BoxDecoration(color: AppColors.line, borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(
+                  color: AppColors.line,
+                  borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 16),
             Text('Child Emergency Medical Pass', style: AppText.h2),
@@ -85,10 +94,13 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: AppColors.line),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10),
+                  BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10),
                 ],
               ),
-              child: const Icon(Icons.qr_code_2_rounded, size: 140, color: AppColors.ink),
+              child: const Icon(Icons.qr_code_2_rounded,
+                  size: 140, color: AppColors.ink),
             ),
             const SizedBox(height: 16),
             Text(
@@ -96,7 +108,11 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                   ? '${currentChild.name} • Blood Group: ${currentChild.bloodGroup?.isNotEmpty == true ? currentChild.bloodGroup! : "Not Recorded"}\nEmergency Contact: ${currentChild.emergencyContact ?? currentChild.parentPhone ?? "None recorded"}'
                   : 'Emergency Medical Pass • No child profile selected',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.ink, height: 1.4),
+              style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: AppColors.ink,
+                  height: 1.4),
             ),
             const SizedBox(height: 16),
             SizedBox(
@@ -105,10 +121,12 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Close Pass', style: TextStyle(fontWeight: FontWeight.w700)),
+                child: const Text('Close Pass',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
               ),
             ),
           ],
@@ -121,7 +139,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
   Widget build(BuildContext context) {
     final selectedChild = ref.watch(selectedChildProvider).valueOrNull;
     final allChildren = ref.watch(childrenProvider).valueOrNull ?? const [];
-    final currentChild = selectedChild ?? (allChildren.isNotEmpty ? allChildren.first : null);
+    final currentChild =
+        selectedChild ?? (allChildren.isNotEmpty ? allChildren.first : null);
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -131,12 +150,14 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: const Icon(Icons.arrow_back_ios_new_rounded,
+              size: 20, color: AppColors.ink),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Emergency SOS & First Aid',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2
+              .copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
         ),
       ),
       body: SafeArea(
@@ -168,7 +189,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.emergency_rounded, color: Colors.white, size: 28),
+                        const Icon(Icons.emergency_rounded,
+                            color: Colors.white, size: 28),
                         const SizedBox(width: 10),
                         Text(
                           'Emergency SOS Hotline',
@@ -234,14 +256,18 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Child Medical ID', style: AppText.h2.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Text('Child Medical ID',
+                      style: AppText.h2
+                          .copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
                   TextButton.icon(
                     style: TextButton.styleFrom(
                       foregroundColor: AppColors.primary,
                       visualDensity: VisualDensity.compact,
                     ),
                     icon: const Icon(Icons.qr_code_rounded, size: 18),
-                    label: const Text('Show Pass', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                    label: const Text('Show Pass',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 13)),
                     onPressed: _showMedicalIdQr,
                   ),
                 ],
@@ -252,9 +278,13 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
+                  border:
+                      Border.all(color: AppColors.line.withValues(alpha: 0.8)),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 4)),
+                    BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4)),
                   ],
                 ),
                 child: currentChild != null
@@ -280,15 +310,21 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                                       children: [
                                         Text(
                                           currentChild.name,
-                                          style: AppText.h3.copyWith(fontWeight: FontWeight.w800, fontSize: 16),
+                                          style: AppText.h3.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 16),
                                         ),
-                                        if (currentChild.bloodGroup?.isNotEmpty == true) ...[
+                                        if (currentChild
+                                                .bloodGroup?.isNotEmpty ==
+                                            true) ...[
                                           const SizedBox(width: 8),
                                           Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 7, vertical: 2),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFFEE2E2),
-                                              borderRadius: BorderRadius.circular(6),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
                                             ),
                                             child: Text(
                                               'Blood ${currentChild.bloodGroup}',
@@ -305,7 +341,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                                     const SizedBox(height: 2),
                                     Text(
                                       '${currentChild.age}${currentChild.weightKg != null ? ' • ${currentChild.weightKg} kg body weight' : ''}',
-                                      style: AppText.muted.copyWith(fontSize: 12.5),
+                                      style: AppText.muted
+                                          .copyWith(fontSize: 12.5),
                                     ),
                                   ],
                                 ),
@@ -315,27 +352,55 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                           const SizedBox(height: 14),
                           const Divider(height: 1, color: Color(0xFFF1F5F9)),
                           const SizedBox(height: 12),
-                          _buildMedicalRow(Icons.warning_amber_rounded, 'Severe Allergies', currentChild.allergies?.isNotEmpty == true ? currentChild.allergies! : 'None Reported', AppColors.danger),
+                          _buildMedicalRow(
+                              Icons.warning_amber_rounded,
+                              'Severe Allergies',
+                              currentChild.allergies?.isNotEmpty == true
+                                  ? currentChild.allergies!
+                                  : 'None Reported',
+                              AppColors.danger),
                           const SizedBox(height: 8),
-                          _buildMedicalRow(Icons.medical_information_outlined, 'Chronic Condition', currentChild.chronicConditions?.isNotEmpty == true ? currentChild.chronicConditions! : 'None Reported', AppColors.primary),
+                          _buildMedicalRow(
+                              Icons.medical_information_outlined,
+                              'Chronic Condition',
+                              currentChild.chronicConditions?.isNotEmpty == true
+                                  ? currentChild.chronicConditions!
+                                  : 'None Reported',
+                              AppColors.primary),
                           const SizedBox(height: 8),
-                          _buildMedicalRow(Icons.phone_outlined, 'Emergency Contact', currentChild.emergencyContact ?? currentChild.parentPhone ?? 'Not Added', AppColors.ink),
+                          _buildMedicalRow(
+                              Icons.phone_outlined,
+                              'Emergency Contact',
+                              currentChild.emergencyContact ??
+                                  currentChild.parentPhone ??
+                                  'Not Added',
+                              AppColors.ink),
                         ],
                       )
                     : Column(
                         children: [
-                          const Icon(Icons.child_care_rounded, size: 36, color: AppColors.muted),
+                          const Icon(Icons.child_care_rounded,
+                              size: 36, color: AppColors.muted),
                           const SizedBox(height: 8),
-                          Text('No Child Profile Selected', style: AppText.h3.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                          Text('No Child Profile Selected',
+                              style: AppText.h3.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.ink)),
                           const SizedBox(height: 4),
-                          const Text('Add a child profile to generate emergency medical QR and SOS health pass.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
+                          const Text(
+                              'Add a child profile to generate emergency medical QR and SOS health pass.',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  color: AppColors.muted, fontSize: 12.5)),
                         ],
                       ),
               ),
               const SizedBox(height: 26),
 
               // Visual Step-by-Step First Aid Guides
-              Text('Pediatric First Aid Guides', style: AppText.h2.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+              Text('Pediatric First Aid Guides',
+                  style: AppText.h2
+                      .copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 8),
               SizedBox(
                 height: 40,
@@ -346,19 +411,24 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
                   itemBuilder: (ctx, i) {
                     final isSelected = _firstAidTabController.index == i;
                     return InkWell(
-                      onTap: () => setState(() => _firstAidTabController.index = i),
+                      onTap: () =>
+                          setState(() => _firstAidTabController.index = i),
                       borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
-                          color: isSelected ? AppColors.primary : const Color(0xFFF1F5F9),
+                          color: isSelected
+                              ? AppColors.primary
+                              : const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
                           _guides[i],
                           style: TextStyle(
                             fontSize: 12.5,
-                            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w600,
                             color: isSelected ? Colors.white : AppColors.ink,
                           ),
                         ),
@@ -380,7 +450,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
     );
   }
 
-  Widget _buildMedicalRow(IconData icon, String title, String val, Color color) {
+  Widget _buildMedicalRow(
+      IconData icon, String title, String val, Color color) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -388,12 +459,16 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
         const SizedBox(width: 8),
         Text(
           '$title: ',
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: AppColors.ink),
+          style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 12.5,
+              color: AppColors.ink),
         ),
         Expanded(
           child: Text(
             val,
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5, color: color),
+            style: TextStyle(
+                fontWeight: FontWeight.w600, fontSize: 12.5, color: color),
           ),
         ),
       ],
@@ -419,7 +494,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
   Widget _buildChokingGuide() {
     return _GuideCard(
       title: 'Choking Protocol (Child > 1 Year)',
-      subtitle: 'Perform Heimlich Maneuver immediately if child cannot cough, speak, or breathe.',
+      subtitle:
+          'Perform Heimlich Maneuver immediately if child cannot cough, speak, or breathe.',
       steps: const [
         '1. Stand or kneel behind the child and wrap your arms around their waist.',
         '2. Make a fist with one hand and place the thumb side just above the child’s navel (well below breastbone).',
@@ -427,14 +503,16 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
         '4. Repeat thrusts until the lodged object is expelled.',
         '5. If child becomes unconscious, lower to ground and start CPR immediately while calling 108.',
       ],
-      warning: 'Never blindly sweep the mouth with fingers unless you clearly see the object.',
+      warning:
+          'Never blindly sweep the mouth with fingers unless you clearly see the object.',
     );
   }
 
   Widget _buildSeizureGuide() {
     return _GuideCard(
       title: 'High Fever & Febrile Convulsions',
-      subtitle: 'Febrile seizures can occur during sudden temperature spikes in young children.',
+      subtitle:
+          'Febrile seizures can occur during sudden temperature spikes in young children.',
       steps: const [
         '1. Gently place the child onto their side in the recovery position to keep airway clear.',
         '2. Loosen tight clothing around the neck and chest.',
@@ -450,7 +528,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
   Widget _buildPoisoningGuide() {
     return _GuideCard(
       title: 'Accidental Poisoning / Ingestion',
-      subtitle: 'Household cleaners, detergents, or overdose of adult medicines.',
+      subtitle:
+          'Household cleaners, detergents, or overdose of adult medicines.',
       steps: const [
         '1. Keep child calm and remove any remaining substance from their hands or mouth.',
         '2. DO NOT induce vomiting unless specifically told by a poison specialist.',
@@ -458,7 +537,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
         '4. Locate the exact container/bottle so doctor knows ingredients and concentration.',
         '5. Call National Poison Control (1800 116 117) or 108 immediately.',
       ],
-      warning: 'Inducing vomiting can cause chemical burns to the esophagus and lungs.',
+      warning:
+          'Inducing vomiting can cause chemical burns to the esophagus and lungs.',
     );
   }
 
@@ -472,7 +552,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen> with SingleTi
         '3. Lay the child flat with legs elevated (unless breathing is difficult, then keep seated).',
         '4. Call 108 / 112 immediately.',
       ],
-      warning: 'Anaphylaxis progresses quickly; do not wait to see if symptoms improve on their own.',
+      warning:
+          'Anaphylaxis progresses quickly; do not wait to see if symptoms improve on their own.',
     );
   }
 
@@ -567,7 +648,9 @@ class _GuideCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppText.h3.copyWith(fontWeight: FontWeight.w800, fontSize: 16)),
+          Text(title,
+              style: AppText.h3
+                  .copyWith(fontWeight: FontWeight.w800, fontSize: 16)),
           const SizedBox(height: 4),
           Text(subtitle, style: AppText.muted.copyWith(fontSize: 13)),
           const SizedBox(height: 14),
@@ -575,7 +658,8 @@ class _GuideCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   s,
-                  style: const TextStyle(fontSize: 13, color: AppColors.ink, height: 1.35),
+                  style: const TextStyle(
+                      fontSize: 13, color: AppColors.ink, height: 1.35),
                 ),
               )),
           const SizedBox(height: 10),
@@ -589,7 +673,8 @@ class _GuideCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.do_not_disturb_on_rounded, color: AppColors.danger, size: 18),
+                const Icon(Icons.do_not_disturb_on_rounded,
+                    color: AppColors.danger, size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(

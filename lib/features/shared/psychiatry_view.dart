@@ -174,13 +174,6 @@ class _ScreenerAssessmentSheetState extends State<_ScreenerAssessmentSheet> {
   late List<int> _answers;
   final _summaryCtrl = TextEditingController();
 
-  final _options = const [
-    'Not at all (0)',
-    'Several days (1)',
-    'More than half the days (2)',
-    'Nearly every day (3)',
-  ];
-
   @override
   void initState() {
     super.initState();

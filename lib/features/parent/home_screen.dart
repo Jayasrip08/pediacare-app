@@ -17,8 +17,6 @@ class ParentHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
-  int _currentNavIndex = 0;
-
   void _showChildPicker(BuildContext context) {
     final List<Child> children = ref.read(childrenProvider).valueOrNull ?? ref.read(localChildrenProvider);
     final selectedId = ref.read(selectedChildIdProvider);

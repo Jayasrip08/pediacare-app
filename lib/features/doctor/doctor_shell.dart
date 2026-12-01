@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme.dart';
 import '../../providers.dart';
 
 class DoctorShell extends ConsumerWidget {
@@ -12,7 +11,8 @@ class DoctorShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unread = ref.watch(doctorStatsProvider).valueOrNull?.unreadMessages ?? 0;
+    final unread =
+        ref.watch(doctorStatsProvider).valueOrNull?.unreadMessages ?? 0;
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
@@ -31,7 +31,8 @@ class DoctorShell extends ConsumerWidget {
             color: Colors.white,
             child: NavigationBar(
               selectedIndex: shell.currentIndex,
-              onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+              onDestinationSelected: (i) =>
+                  shell.goBranch(i, initialLocation: i == shell.currentIndex),
               destinations: [
                 const NavigationDestination(
                     icon: Icon(Icons.dashboard_outlined),

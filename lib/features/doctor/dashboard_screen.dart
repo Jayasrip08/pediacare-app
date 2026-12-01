@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
-import '../../core/utils.dart';
 import '../../core/widgets.dart';
-import '../../models/models.dart';
 import '../../providers.dart';
 import 'doctor_bottom_nav.dart';
 
@@ -17,8 +15,6 @@ class DoctorDashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DoctorDashboardScreenState extends ConsumerState<DoctorDashboardScreen> {
-  int _currentNavIndex = 0;
-
   void _showDoctorAlertsSheet(BuildContext context) {
     final patients = ref.read(currentDoctorPatientsProvider);
     showModalBottomSheet(

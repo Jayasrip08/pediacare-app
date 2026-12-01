@@ -553,7 +553,7 @@ class RefractionReading {
   String get formula =>
       'SPH ${sphere >= 0 ? '+' : ''}${sphere.toStringAsFixed(2)} '
       'CYL ${cylinder >= 0 ? '+' : ''}${cylinder.toStringAsFixed(2)} '
-      'AXIS ${axis}°${nearAdd != null ? ' ADD +${nearAdd!.toStringAsFixed(2)}' : ''} (VA: $visualAcuity)';
+      'AXIS $axis°${nearAdd != null ? ' ADD +${nearAdd!.toStringAsFixed(2)}' : ''} (VA: $visualAcuity)';
 
   Map<String, dynamic> toJson() => {
         'sphere': sphere,

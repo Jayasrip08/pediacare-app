@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
-import '../../core/widgets.dart';
 
 class PediatricCalcScreen extends StatefulWidget {
   const PediatricCalcScreen({super.key});
@@ -25,11 +24,6 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
   }
 
   @override
-  void disposeWidget() {
-    _tabController.dispose();
-  }
-
-  @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
@@ -48,8 +42,7 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
 
   double get _hourlyRateMl => _dailyFluidMl / 24.0;
 
-  // ETT Size: (Age / 4) + 4
-  double get _ettUncuffed => (_ageYears / 4.0) + 4.0;
+  // ETT Size: (Age / 4) + 3.5
   double get _ettCuffed => (_ageYears / 4.0) + 3.5;
 
   @override

@@ -356,9 +356,6 @@ class DentalTreatmentPlansView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final plans = ref.watch(dentalPlansProvider(patientId));
     final totalCost = plans.fold<double>(0.0, (acc, p) => acc + p.estimatedCost);
-    final completedCost = plans
-        .where((p) => p.isCompleted)
-        .fold<double>(0.0, (acc, p) => acc + p.estimatedCost);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),

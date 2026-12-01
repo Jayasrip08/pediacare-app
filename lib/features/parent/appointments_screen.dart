@@ -45,7 +45,9 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
 
     if (ok == true && mounted) {
       ref.read(localAppointmentsProvider.notifier).cancelAppointment(appt.id);
-      showToast(context, 'Appointment cancelled');
+      if (mounted) {
+        showToast(context, 'Appointment cancelled');
+      }
     }
   }
 

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme.dart';
-
 class ParentShell extends StatelessWidget {
   const ParentShell({super.key, required this.shell});
 
