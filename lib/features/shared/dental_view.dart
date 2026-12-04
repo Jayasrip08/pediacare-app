@@ -138,11 +138,11 @@ class _ToothGrid extends StatelessWidget {
 
         return InkWell(
           onTap: () => onTapTooth(t),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(6),
           child: Container(
             decoration: BoxDecoration(
               color: isSound ? Colors.white : t.condition.color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: isSound ? AppColors.line : t.condition.color,
                 width: isSound ? 1 : 1.6,
@@ -270,7 +270,7 @@ class _EditToothSheetState extends State<_EditToothSheet> {
                     selected: isSel,
                     selectedColor: c.color.withValues(alpha: 0.2),
                     labelStyle: TextStyle(
-                      color: isSel ? c.color : AppColors.ink,
+                      color: isSel ? c.color : Theme.of(context).colorScheme.onSurface,
                       fontWeight: isSel ? FontWeight.bold : FontWeight.normal,
                     ),
                     onSelected: (val) {

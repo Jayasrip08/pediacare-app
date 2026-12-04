@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
+import '../../data/notification_service.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../providers.dart';
@@ -43,9 +45,9 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -56,7 +58,7 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
           'Select Doctor',
           style: AppText.h2.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -68,8 +70,8 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.line),
                 ),
                 child: TextField(
@@ -145,13 +147,12 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
                       color: Colors.transparent,
                       child: InkWell(
                         onTap: () => setState(() => _selectedIndex = index),
-                        borderRadius: BorderRadius.circular(20),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
+                        borderRadius: BorderRadius.circular(6),
+                        child: Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                            color: Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.primary
@@ -172,7 +173,7 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
                             children: [
                               // Avatar (Prominent 3D PNG)
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(18),
+                                borderRadius: BorderRadius.circular(6),
                                 child: Image.asset(
                                   doc.avatarPath,
                                   width: 68,
@@ -192,7 +193,7 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
                                       style: AppText.h3.copyWith(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 16,
-                                        color: AppColors.ink,
+                                        color: Theme.of(context).colorScheme.onSurface,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
@@ -213,10 +214,10 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
                                         const SizedBox(width: 4),
                                         Text(
                                           '${doc.rating}',
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w700,
-                                            color: AppColors.ink,
+                                            color: Theme.of(context).colorScheme.onSurface,
                                           ),
                                         ),
                                         const SizedBox(width: 4),
@@ -256,7 +257,7 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
               width: double.infinity,
               height: 54,
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
                   final doctors = _getDoctors();
                   if (doctors.isEmpty) {
                     showToast(context, 'No doctors available', error: true);
@@ -269,7 +270,7 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
 
                   if (selectedChild == null) {
                     showToast(context, 'Please add a child profile first', error: true);
-                    context.push('/parent/add-child');
+                    context.push('/parent/child/add');
                     return;
                   }
 
@@ -311,6 +312,21 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
                     );
                     ref.read(doctorPatientsProvider.notifier).addPatientToDoctor(docId, newDocPatient);
 
+                    Haptics.medium();
+                    await NotificationService.instance.requestPermissions();
+                    await NotificationService.instance.showInstant(
+                      id: newAppt.id.hashCode & 0x7fffffff,
+                      title: 'Appointment Confirmed',
+                      body: '${selectedChild.name} • ${selectedDoc.name} at 11:00 AM',
+                    );
+                    await NotificationService.instance.scheduleReminder(
+                      id: (newAppt.id.hashCode + 1) & 0x7fffffff,
+                      title: 'Upcoming Visit Reminder',
+                      body: '${selectedChild.name} has a ${widget.department} visit with ${selectedDoc.name}',
+                      scheduledAt: newAppt.scheduledAt.subtract(const Duration(hours: 1)),
+                    );
+
+                    if (!context.mounted) return;
                     context.push(
                       '/parent/appointment-confirmed?doc=${Uri.encodeComponent(selectedDoc.name)}&spec=${Uri.encodeComponent(selectedDoc.specialty)}',
                     );
@@ -320,7 +336,7 @@ class _SelectDoctorScreenState extends ConsumerState<SelectDoctorScreen> {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   child: const Text(

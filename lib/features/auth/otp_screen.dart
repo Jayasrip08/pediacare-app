@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../core/widgets.dart';
+import '../../models/models.dart';
 import '../../providers.dart';
 
 class OtpScreen extends ConsumerStatefulWidget {
@@ -53,8 +54,21 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     if (_code.text.length != 6 || _loading) return;
     setState(() => _loading = true);
     try {
-      await ref.read(authRepositoryProvider).verifyOtp(widget.phone, _code.text);
-      // Router redirect takes over once the session is established.
+      final auth = ref.read(authRepositoryProvider);
+      final res = await auth.verifyOtp(widget.phone, _code.text);
+      final user = res.user;
+      if (user != null) {
+        var profile = await auth.fetchProfile(user.id);
+        if (profile == null) {
+          await auth.createParentProfile(uid: user.id, fullName: 'Parent');
+          profile = await auth.fetchProfile(user.id);
+        }
+        final role = profile?.role ?? UserRole.parent;
+        ref.read(currentUserRoleProvider.notifier).state = role;
+        if (mounted) {
+          context.go(role == UserRole.doctor ? '/doctor/dashboard' : '/parent/home');
+        }
+      }
     } catch (e) {
       if (mounted) {
         _code.clear();

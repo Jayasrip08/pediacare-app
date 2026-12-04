@@ -238,7 +238,7 @@ class _ScreenerAssessmentSheetState extends State<_ScreenerAssessmentSheet> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: Theme.of(context).cardColor,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(severity,
@@ -496,7 +496,7 @@ class _SoapSection extends StatelessWidget {
         Expanded(
           child: RichText(
             text: TextSpan(
-              style: AppText.small.copyWith(color: AppColors.ink),
+              style: AppText.small.copyWith(color: Theme.of(context).colorScheme.onSurface),
               children: [
                 TextSpan(text: '$title: ', style: const TextStyle(fontWeight: FontWeight.bold)),
                 TextSpan(text: text),

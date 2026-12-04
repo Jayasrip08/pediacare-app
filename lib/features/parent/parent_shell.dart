@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/widgets.dart';
+
 class ParentShell extends StatelessWidget {
   const ParentShell({super.key, required this.shell});
 
@@ -9,7 +11,7 @@ class ParentShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
@@ -30,9 +32,9 @@ class ParentShell extends StatelessWidget {
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),
               destinations: const [
                 NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home_rounded),
-                    label: 'Home'),
+                    icon: Opacity(opacity: 0.72, child: PediaCareTwinLogo(size: 22)),
+                    selectedIcon: PediaCareTwinLogo(size: 24),
+                    label: 'PediaCare'),
                 NavigationDestination(
                     icon: Icon(Icons.vaccines_outlined),
                     selectedIcon: Icon(Icons.vaccines_rounded),

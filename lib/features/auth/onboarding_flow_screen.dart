@@ -1,55 +1,76 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
+import '../../providers.dart';
 
-class OnboardingFlowScreen extends StatefulWidget {
+class OnboardingFlowScreen extends ConsumerStatefulWidget {
   const OnboardingFlowScreen({super.key});
 
   @override
-  State<OnboardingFlowScreen> createState() => _OnboardingFlowScreenState();
+  ConsumerState<OnboardingFlowScreen> createState() =>
+      _OnboardingFlowScreenState();
 }
 
-class _OnboardingFlowScreenState extends State<OnboardingFlowScreen> {
+class _OnboardingFlowScreenState extends ConsumerState<OnboardingFlowScreen>
+    with SingleTickerProviderStateMixin {
   final PageController _pageController = PageController();
+  late final AnimationController _floatCtrl;
   int _currentPage = 0;
 
-  final List<_OnboardingItem> _items = const [
+  static const List<_OnboardingItem> _items = [
     _OnboardingItem(
       title: 'Complete Healthcare\nfor Your Child',
       subtitle:
-          'Book appointments, track growth,\nmanage vaccinations and more —\nall in one place.',
+          'Book clinic visits, track WHO growth percentiles, and never miss a vaccination.',
       imagePath: 'assets/images/onboarding_care.png',
-      tags: ['Growth Milestones', 'Vaccine Alerts', 'Trusted Care'],
+      accent: Color(0xFF0D9488),
+      tags: ['Growth Milestones', 'Vaccine Alerts', 'Smart Reminders'],
     ),
     _OnboardingItem(
-      title: 'Expert Pediatric Care\nAlways Nearby',
+      title: 'Expert Pediatric Care\nAlways Connected',
       subtitle:
-          'Connect with trusted pediatricians\nand multiple specialists for\nholistic child care.',
+          'Connect with verified pediatricians and specialty clinics for seamless follow-up care.',
       imagePath: 'assets/images/onboarding_doctor.png',
-      tags: ['Verified Specialists', 'Instant Booking', 'Teleconsult'],
+      accent: Color(0xFF4F46E5),
+      tags: ['Verified Doctors', 'Live OPD Queue', 'Instant Booking'],
     ),
     _OnboardingItem(
-      title: 'All Health Records\nin One Place',
+      title: 'All Health Records\nin One Vault',
       subtitle:
-          'Securely store your child\'s medical\nhistory, reports and prescriptions\nanytime, anywhere.',
+          'Access digital prescriptions, lab reports, and immunization history anytime.',
       imagePath: 'assets/images/onboarding_records.png',
-      tags: ['Digital Prescriptions', 'Lab Reports', '100% Encrypted'],
+      accent: Color(0xFF2563EB),
+      tags: ['Digital Rx PDF', 'Lab Reports', 'Encrypted Vault'],
     ),
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _floatCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    )..repeat(reverse: true);
+  }
+
   void _onSkip() {
+    Haptics.light();
     context.go('/choose-role');
   }
 
   void _onNext() {
     if (_currentPage < _items.length - 1) {
+      Haptics.selection();
       _pageController.nextPage(
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOutCubic,
+        duration: const Duration(milliseconds: 360),
+        curve: Curves.easeOutCubic,
       );
     } else {
+      Haptics.medium();
       context.go('/choose-role');
     }
   }
@@ -57,225 +78,264 @@ class _OnboardingFlowScreenState extends State<OnboardingFlowScreen> {
   @override
   void dispose() {
     _pageController.dispose();
+    _floatCtrl.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    final sub = ref.watch(subscriptionProvider);
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 16),
-            child: TextButton(
-              onPressed: _onSkip,
-              child: const Text(
-                'Skip',
-                style: TextStyle(
-                  color: AppColors.ink,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: isDark ? AppColors.darkBg : AppColors.bg,
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                itemCount: _items.length,
-                onPageChanged: (index) => setState(() => _currentPage = index),
-                itemBuilder: (context, index) {
-                  final item = _items[index];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Logo inside Main Screen
-                        const BrandMark(size: 32, showName: true, light: false),
-                        const SizedBox(height: 8),
-
-                        // Adaptive Illustration with Ambient Radial Glow
-                        Expanded(
-                          flex: 6,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Center(
-                              child: FittedBox(
-                                fit: BoxFit.contain,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    // Soft ambient circular backdrop
-                                    Container(
-                                      width: 290,
-                                      height: 290,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        gradient: RadialGradient(
-                                          colors: [
-                                            AppColors.lavender.withValues(alpha: 0.7),
-                                            AppColors.mintSoft.withValues(alpha: 0.4),
-                                            Colors.transparent,
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    // 3D PNG Image
-                                    Image.asset(
-                                      item.imagePath,
-                                      width: 330,
-                                      height: 330,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxHeight < 680;
+            return Column(
+              children: [
+                // 1. Anchored Top Bar (Brand + Skip)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 16, 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Flexible(
+                        child: BrandMark(size: 32, showName: true, light: false),
+                      ),
+                      const SizedBox(width: 8),
+                      TextButton(
+                        onPressed: _onSkip,
+                        style: TextButton.styleFrom(
+                          foregroundColor:
+                              isDark ? AppColors.darkMuted : AppColors.muted,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
                         ),
-                        const SizedBox(height: 14),
-
-                        // Title
-                        Text(
-                          item.title,
-                          textAlign: TextAlign.center,
-                          style: AppText.h1.copyWith(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
-                            height: 1.25,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-
-                        // Subtitle
-                        Text(
-                          item.subtitle,
-                          textAlign: TextAlign.center,
-                          style: AppText.body.copyWith(
-                            color: AppColors.muted,
-                            height: 1.4,
+                        child: Text(
+                          'Skip',
+                          style: AppText.bodyBold.copyWith(
                             fontSize: 13.5,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        // Value highlight pill tags
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          alignment: WrapAlignment.center,
-                          children: item.tags.map((tag) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.lavender.withValues(alpha: 0.55),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: AppColors.primary.withValues(alpha: 0.15),
-                                ),
-                              ),
-                              child: Text(
-                                tag,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                        const SizedBox(height: 18),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            // Bottom Navigation Area
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 12, 28, 36),
-              child: _currentPage == _items.length - 1
-                  ? SizedBox(
-                      width: double.infinity,
-                      height: 56,
-                      child: ElevatedButton(
-                        onPressed: _onNext,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        child: const Text(
-                          'Get Started',
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
+                            color:
+                                isDark ? AppColors.darkMuted : AppColors.muted,
                           ),
                         ),
                       ),
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Smooth animated dots
-                        Row(
-                          children: List.generate(_items.length, (index) {
-                            final isActive = index == _currentPage;
-                            return AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              margin: const EdgeInsets.only(right: 8),
-                              width: isActive ? 24 : 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: isActive
-                                    ? AppColors.primary
-                                    : AppColors.line,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            );
-                          }),
-                        ),
+                    ],
+                  ),
+                ),
 
-                        // Circular Next Button
-                        InkWell(
-                          onTap: _onNext,
-                          borderRadius: BorderRadius.circular(28),
-                          child: Container(
-                            width: 56,
-                            height: 56,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primary,
-                              shape: BoxShape.circle,
+                // 2. Parallax Swipeable Pages
+                Expanded(
+                  child: PageView.builder(
+                    controller: _pageController,
+                    itemCount: _items.length,
+                    onPageChanged: (index) {
+                      Haptics.selection();
+                      setState(() => _currentPage = index);
+                    },
+                    itemBuilder: (context, index) {
+                      final item = _items[index];
+                      return AnimatedBuilder(
+                        animation: _pageController,
+                        builder: (context, child) {
+                          double delta = 0;
+                          if (_pageController.hasClients &&
+                              _pageController.position.haveDimensions) {
+                            delta = (_pageController.page ??
+                                    _currentPage.toDouble()) -
+                                index;
+                          } else {
+                            delta = (_currentPage - index).toDouble();
+                          }
+                          final absDelta = delta.abs().clamp(0.0, 1.0);
+                          final scale = 1.0 - (absDelta * 0.10);
+                          final opacity = (1.0 - absDelta * 0.55).clamp(0.0, 1.0);
+
+                          return Opacity(
+                            opacity: opacity,
+                            child: Transform.scale(
+                              scale: scale,
+                              child: child,
                             ),
-                            child: const Icon(
-                              Icons.arrow_forward_rounded,
-                              color: Colors.white,
-                              size: 24,
-                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // Responsive Illustration Stage
+                              Expanded(
+                                flex: compact ? 5 : 6,
+                                child: Center(
+                                  child: AnimatedBuilder(
+                                    animation: _floatCtrl,
+                                    builder: (context, child) {
+                                      final dy = (_floatCtrl.value - 0.5) * 10;
+                                      return Transform.translate(
+                                        offset: Offset(0, dy),
+                                        child: child,
+                                      );
+                                    },
+                                    child: FittedBox(
+                                      fit: BoxFit.contain,
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          Container(
+                                            width: 280,
+                                            height: 280,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              gradient: RadialGradient(
+                                                colors: [
+                                                  item.accent.withValues(
+                                                    alpha: isDark ? 0.24 : 0.16,
+                                                  ),
+                                                  item.accent.withValues(
+                                                    alpha: isDark ? 0.06 : 0.04,
+                                                  ),
+                                                  Colors.transparent,
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                          Image.asset(
+                                            item.imagePath,
+                                            width: compact ? 260 : 300,
+                                            height: compact ? 260 : 300,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+
+                              SizedBox(height: compact ? 8 : 14),
+
+                              // Title
+                              Text(
+                                item.title,
+                                textAlign: TextAlign.center,
+                                style: AppText.h1.copyWith(
+                                  fontSize: compact ? 21 : 24,
+                                  fontWeight: FontWeight.w800,
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                  height: 1.22,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
+
+                              // Subtitle
+                              Text(
+                                item.subtitle,
+                                textAlign: TextAlign.center,
+                                style: AppText.body.copyWith(
+                                  color: isDark
+                                      ? AppColors.darkMuted
+                                      : AppColors.muted,
+                                  height: 1.45,
+                                  fontSize: compact ? 13 : 14,
+                                ),
+                              ),
+                              SizedBox(height: compact ? 12 : 18),
+
+                              // Theme-aware Boxy Highlight Pills
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                alignment: WrapAlignment.center,
+                                children: item.tags.map((tag) {
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 11,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: item.accent.withValues(
+                                        alpha: isDark ? 0.18 : 0.09,
+                                      ),
+                                      borderRadius: BorderRadius.circular(6),
+                                      border: Border.all(
+                                        color: item.accent.withValues(
+                                          alpha: isDark ? 0.40 : 0.24,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      tag,
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: isDark
+                                            ? Colors.white.withValues(alpha: 0.92)
+                                            : item.accent,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                              SizedBox(height: compact ? 8 : 16),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-            ),
-          ],
+                      );
+                    },
+                  ),
+                ),
+
+                // 3. Bottom Progress Indicators + Action CTA
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                      24, 6, 24, compact ? 16 : 24),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(_items.length, (i) {
+                          final active = i == _currentPage;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 240),
+                            curve: Curves.easeOutCubic,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            width: active ? 28 : 8,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              gradient: active
+                                  ? LinearGradient(
+                                      colors: sub.tier.gradientColors)
+                                  : null,
+                              color: active
+                                  ? null
+                                  : (isDark
+                                      ? AppColors.darkLine
+                                      : AppColors.line),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          );
+                        }),
+                      ),
+                      SizedBox(height: compact ? 14 : 20),
+                      AppButton(
+                        label: _currentPage == _items.length - 1
+                            ? 'Get Started'
+                            : 'Continue',
+                        icon: _currentPage == _items.length - 1
+                            ? Icons.arrow_forward_rounded
+                            : null,
+                        onPressed: _onNext,
+                        height: compact ? 48 : 54,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -287,11 +347,13 @@ class _OnboardingItem {
     required this.title,
     required this.subtitle,
     required this.imagePath,
+    required this.accent,
     required this.tags,
   });
 
   final String title;
   final String subtitle;
   final String imagePath;
+  final Color accent;
   final List<String> tags;
 }

@@ -56,7 +56,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
       SnackBar(
         backgroundColor: const Color(0xFF0F766E),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         content: Text(
           'Dispensed 1 dose of ${item.name}. Remaining: ${item.stockDoses} doses.',
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -75,9 +75,9 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
@@ -108,7 +108,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                 decoration: InputDecoration(
                   labelText: 'Vaccine Name',
                   hintText: 'e.g., FluQuadri Pediatric',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 12),
@@ -120,7 +120,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                       decoration: InputDecoration(
                         labelText: 'Batch Number',
                         hintText: 'e.g. FQ-1044',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
                   ),
@@ -131,7 +131,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: 'Dose Count',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
                   ),
@@ -143,7 +143,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                 decoration: InputDecoration(
                   labelText: 'Expiry Date',
                   hintText: 'e.g. Nov 2027',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -153,7 +153,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: () {
                     final name = nameCtrl.text.trim();
@@ -187,19 +187,19 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Vaccine Stock & Cold-Chain',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
         actions: [
           IconButton(
@@ -224,7 +224,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(6),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF0F766E).withValues(alpha: 0.3),
@@ -241,7 +241,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(6),
                           ),
                           child: const Icon(Icons.ac_unit_rounded, color: Colors.white, size: 22),
                         ),
@@ -264,7 +264,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Theme.of(context).cardColor,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Text(
@@ -328,7 +328,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.line),
                   ),
                   child: Column(
@@ -339,10 +339,10 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
                           color: AppColors.lavender.withValues(alpha: 0.6),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.inventory_2_outlined, size: 36, color: AppColors.primary),
+                        child: Icon(Icons.inventory_2_outlined, size: 36, color: AppColors.primary),
                       ),
                       const SizedBox(height: 12),
-                      Text('No Vaccine Batches in Stock', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                      Text('No Vaccine Batches in Stock', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                       const SizedBox(height: 6),
                       const Text(
                         'Tap "+ Add Batch" in the top bar to record incoming vials, lot numbers, and cold-chain stock.',
@@ -366,7 +366,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
   Widget _buildStockStat(String label, String value, Color color, Color bg) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(6)),
       child: Column(
         children: [
           Text(label, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: color)),
@@ -386,7 +386,7 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
       backgroundColor: const Color(0xFFF8FAFC),
       labelStyle: TextStyle(
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-        color: isSelected ? Colors.white : AppColors.ink,
+        color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
         fontSize: 12.5,
       ),
       onSelected: (_) => setState(() => _selectedFilter = label),
@@ -398,8 +398,8 @@ class _VaccineInventoryScreenState extends State<VaccineInventoryScreen> {
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: item.isLowStock ? const Color(0xFFFCA5A5) : AppColors.line.withValues(alpha: 0.8),
         ),

@@ -145,9 +145,9 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(22),
@@ -182,7 +182,7 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.lavender.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Column(
                 children: [
@@ -203,7 +203,7 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 icon: const Icon(Icons.send_rounded, size: 18),
                 label: Text('Send to $pediatrician', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -213,7 +213,7 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
                     SnackBar(
                       backgroundColor: const Color(0xFF0F766E),
                       behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                       content: Text(
                         'Milestone summary shared with $pediatrician for upcoming visit!',
                         style: const TextStyle(fontWeight: FontWeight.w600),
@@ -233,7 +233,7 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: AppColors.ink)),
+        Text(label, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Theme.of(context).colorScheme.onSurface)),
         Text(value, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: color)),
       ],
     );
@@ -246,19 +246,19 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
     final currentChild = selectedChild ?? (allChildren.isNotEmpty ? allChildren.first : null);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Development Milestones',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
         actions: [
           IconButton(
@@ -289,12 +289,12 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: AppColors.lavender.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(6),
                       child: Image.asset(
                         'assets/images/avatar_child.png',
                         width: 48,
@@ -357,7 +357,7 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(6),
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.mint.withValues(alpha: 0.3),
@@ -435,7 +435,7 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.lavender.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.line),
                 ),
                 child: Row(
@@ -447,12 +447,12 @@ class _MilestonesScreenState extends ConsumerState<MilestonesScreen> with Single
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'Pediatrician Note on Milestones',
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.ink,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -539,12 +539,12 @@ class _MilestoneCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(6),
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
               boxShadow: [
                 BoxShadow(
@@ -567,7 +567,7 @@ class _MilestoneCard extends StatelessWidget {
                         item.title,
                         style: AppText.bodyBold.copyWith(
                           fontSize: 14,
-                          color: AppColors.ink,
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

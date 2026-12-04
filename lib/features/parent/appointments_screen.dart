@@ -10,7 +10,9 @@ import '../../providers.dart';
 import 'parent_bottom_nav.dart';
 
 class ParentAppointmentsScreen extends ConsumerStatefulWidget {
-  const ParentAppointmentsScreen({super.key});
+  const ParentAppointmentsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   ConsumerState<ParentAppointmentsScreen> createState() => _ParentAppointmentsScreenState();
@@ -23,7 +25,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         title: const Text('Cancel Appointment?', style: TextStyle(fontWeight: FontWeight.w800)),
         content: Text(
           'Are you sure you want to cancel the appointment with ${appt.doctorName ?? "the doctor"} on ${fmtDayDate(appt.scheduledAt)} at ${fmtTime(appt.scheduledAt)}?',
@@ -59,9 +61,9 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
 
     if (currentChild == null) {
       return Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
@@ -69,7 +71,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
           ),
           title: Text(
             'My Appointments',
-            style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+            style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
           ),
         ),
         body: Center(
@@ -96,12 +98,12 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                 ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
-                  onPressed: () => context.push('/parent/add-child'),
+                  onPressed: () => context.push('/parent/child/add'),
                   icon: const Icon(Icons.add_rounded),
                   label: const Text('Add Child Profile'),
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                 ),
               ],
@@ -131,9 +133,9 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
     }
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -145,7 +147,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
           'My Appointments',
           style: AppText.h2.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         actions: [
@@ -166,13 +168,13 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: AppColors.lavender.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(6),
                       child: Image.asset(
                         'assets/images/avatar_child.png',
                         width: 42,
@@ -284,7 +286,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                               style: FilledButton.styleFrom(
                                 backgroundColor: AppColors.primary,
                                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                               ),
                               onPressed: () => context.push('/parent/book'),
                               icon: const Icon(Icons.add_rounded),
@@ -306,8 +308,8 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                         return Container(
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
+                            color: Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: isUpcoming
                                   ? AppColors.primary.withValues(alpha: 0.35)
@@ -348,7 +350,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                           style: TextStyle(
                                             fontWeight: FontWeight.w800,
                                             fontSize: 13.5,
-                                            color: isCancelled ? AppColors.danger : AppColors.ink,
+                                            color: isCancelled ? AppColors.danger : Theme.of(context).colorScheme.onSurface,
                                           ),
                                         ),
                                       ],
@@ -384,7 +386,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                 Row(
                                   children: [
                                     ClipRRect(
-                                      borderRadius: BorderRadius.circular(16),
+                                      borderRadius: BorderRadius.circular(6),
                                       child: Image.asset(
                                         appt.doctorAvatar ?? 'assets/images/avatar_doctor.png',
                                         width: 54,
@@ -402,7 +404,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                             style: AppText.h3.copyWith(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w800,
-                                              color: AppColors.ink,
+                                              color: Theme.of(context).colorScheme.onSurface,
                                             ),
                                           ),
                                           const SizedBox(height: 2),
@@ -418,7 +420,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                               Expanded(
                                                 child: Text(
                                                   appt.clinicName ?? "Pediacare Children's Clinic",
-                                                  style: const TextStyle(fontSize: 11.5, color: AppColors.ink, fontWeight: FontWeight.w600),
+                                                  style: TextStyle(fontSize: 11.5, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w600),
                                                   maxLines: 1,
                                                   overflow: TextOverflow.ellipsis,
                                                 ),
@@ -438,7 +440,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                     decoration: BoxDecoration(
                                       color: const Color(0xFFF8FAFC),
-                                      borderRadius: BorderRadius.circular(14),
+                                      borderRadius: BorderRadius.circular(6),
                                       border: Border.all(color: AppColors.line),
                                     ),
                                     child: Row(
@@ -460,9 +462,9 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                     width: double.infinity,
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
-                                      color: Colors.grey.shade50,
+                                      color: Theme.of(context).cardColor,
                                       borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: Colors.grey.shade200),
+                                      border: Border.all(color: Theme.of(context).dividerColor),
                                     ),
                                     child: Row(
                                       children: [
@@ -471,7 +473,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                         Expanded(
                                           child: Text(
                                             appt.reason!,
-                                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.ink),
+                                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
                                           ),
                                         ),
                                       ],
@@ -490,7 +492,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                             foregroundColor: AppColors.danger,
                                             side: const BorderSide(color: Color(0xFFFCA5A5)),
                                             padding: const EdgeInsets.symmetric(vertical: 10),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                                           ),
                                           onPressed: () => _cancelAppointment(context, appt),
                                           child: const Text('Cancel Visit', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
@@ -502,7 +504,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                           style: FilledButton.styleFrom(
                                             backgroundColor: AppColors.primary,
                                             padding: const EdgeInsets.symmetric(vertical: 10),
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                                           ),
                                           onPressed: () {
                                             showToast(context, 'Check-in confirmed. Please arrive 10 min early.');
@@ -521,9 +523,9 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
                                         foregroundColor: AppColors.primary,
                                         side: const BorderSide(color: AppColors.primary),
                                         padding: const EdgeInsets.symmetric(vertical: 10),
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                                       ),
-                                      onPressed: () => context.push('/parent/records'),
+                                      onPressed: () => context.go('/parent/records'),
                                       icon: const Icon(Icons.description_outlined, size: 16),
                                       label: const Text('View Prescription & Notes', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
                                     ),
@@ -539,7 +541,8 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
           ],
         ),
       ),
-      bottomNavigationBar: const ParentBottomNav(currentIndex: 1),
+      bottomNavigationBar:
+          widget.embedded ? null : const ParentBottomNav(currentIndex: 1),
     );
   }
 
@@ -549,14 +552,14 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
       label: Text('$label ($count)'),
       selected: isSelected,
       selectedColor: AppColors.lavender,
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Theme.of(context).cardColor,
       labelStyle: TextStyle(
         fontSize: 12,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-        color: isSelected ? AppColors.primary : AppColors.ink,
+        color: isSelected ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(6),
         side: BorderSide(
           color: isSelected ? AppColors.primary : AppColors.line,
         ),
@@ -575,7 +578,7 @@ class _ParentAppointmentsScreenState extends ConsumerState<ParentAppointmentsScr
           style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w800,
-            color: highlight ? AppColors.primary : AppColors.ink,
+            color: highlight ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],

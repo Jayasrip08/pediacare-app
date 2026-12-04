@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/widgets.dart';
 import '../../providers.dart';
 
 class DoctorShell extends ConsumerWidget {
@@ -14,7 +15,7 @@ class DoctorShell extends ConsumerWidget {
     final unread =
         ref.watch(doctorStatsProvider).valueOrNull?.unreadMessages ?? 0;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
@@ -35,9 +36,9 @@ class DoctorShell extends ConsumerWidget {
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),
               destinations: [
                 const NavigationDestination(
-                    icon: Icon(Icons.dashboard_outlined),
-                    selectedIcon: Icon(Icons.dashboard_rounded),
-                    label: 'Dashboard'),
+                    icon: Opacity(opacity: 0.72, child: PediaCareTwinLogo(size: 22)),
+                    selectedIcon: PediaCareTwinLogo(size: 24),
+                    label: 'PediaCare'),
                 const NavigationDestination(
                     icon: Icon(Icons.groups_outlined),
                     selectedIcon: Icon(Icons.groups_rounded),

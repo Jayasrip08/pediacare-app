@@ -66,8 +66,8 @@ class OphthalmologyRefractionView extends ConsumerWidget {
               // Refraction Grid Table
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(12),
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 padding: const EdgeInsets.all(12),
                 child: Column(

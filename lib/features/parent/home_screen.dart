@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../core/widgets.dart';
@@ -10,22 +11,139 @@ import '../../providers.dart';
 import 'parent_bottom_nav.dart';
 
 class ParentHomeScreen extends ConsumerStatefulWidget {
-  const ParentHomeScreen({super.key});
+  const ParentHomeScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   ConsumerState<ParentHomeScreen> createState() => _ParentHomeScreenState();
 }
 
 class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
+  void _showEditChildSheet(BuildContext context, Child child) {
+    final nameCtrl = TextEditingController(text: child.name);
+    final weightCtrl = TextEditingController(
+      text: child.weightKg != null ? child.weightKg!.toStringAsFixed(1) : '',
+    );
+    final heightCtrl = TextEditingController(
+      text: child.heightCm != null ? child.heightCm!.toStringAsFixed(0) : '',
+    );
+    final bloodCtrl = TextEditingController(text: child.bloodGroup ?? '');
+    final allergyCtrl = TextEditingController(text: child.allergies ?? '');
+    final formKey = GlobalKey<FormState>();
+
+    showAppSheet<void>(
+      context,
+      builder: (ctx) => Form(
+        key: formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Edit Child Details', style: AppText.h2),
+            const SizedBox(height: 4),
+            Text('Update vitals & profile for ${child.name}', style: AppText.small),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: nameCtrl,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Child Name *',
+                prefixIcon: Icon(Icons.child_care_rounded),
+              ),
+              validator: (v) => (v ?? '').trim().isEmpty ? 'Enter name' : null,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: weightCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Weight (kg)',
+                      prefixIcon: Icon(Icons.monitor_weight_outlined),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: heightCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'Height (cm)',
+                      prefixIcon: Icon(Icons.height_rounded),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextFormField(
+                    controller: bloodCtrl,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: const InputDecoration(
+                      labelText: 'Blood Group',
+                      hintText: 'e.g. O+',
+                      prefixIcon: Icon(Icons.bloodtype_outlined),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextFormField(
+                    controller: allergyCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Allergies',
+                      hintText: 'e.g. None',
+                      prefixIcon: Icon(Icons.warning_amber_rounded),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            AppButton(
+              label: 'Save Child Details',
+              icon: Icons.check_rounded,
+              onPressed: () {
+                if (!formKey.currentState!.validate()) return;
+                final w = double.tryParse(weightCtrl.text.trim());
+                final h = double.tryParse(heightCtrl.text.trim());
+                final bg = bloodCtrl.text.trim();
+                final al = allergyCtrl.text.trim();
+                final updated = child.copyWith(
+                  name: nameCtrl.text.trim(),
+                  weightKg: w ?? child.weightKg,
+                  heightCm: h ?? child.heightCm,
+                  bloodGroup: bg.isEmpty ? null : bg,
+                  allergies: al.isEmpty ? null : al,
+                );
+                ref.read(localChildrenProvider.notifier).updateChild(updated);
+                ref.invalidate(childrenProvider);
+                Navigator.pop(ctx);
+                showToast(context, 'Updated details for ${updated.name}');
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _showChildPicker(BuildContext context) {
-    final List<Child> children = ref.read(childrenProvider).valueOrNull ?? ref.read(localChildrenProvider);
-    final selectedId = ref.read(selectedChildIdProvider);
+    final List<Child> children = ref.watch(childrenProvider).valueOrNull ?? ref.watch(localChildrenProvider);
+    final selectedId = ref.watch(selectedChildIdProvider);
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -56,7 +174,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                     TextButton.icon(
                       onPressed: () {
                         Navigator.pop(ctx);
-                        context.push('/parent/add-child');
+                        context.push('/parent/child/add');
                       },
                       icon: const Icon(Icons.add_rounded, size: 18),
                       label: const Text('Add Child', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -70,9 +188,9 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                     child: Center(
                       child: Column(
                         children: [
-                          const Icon(Icons.child_care_rounded, size: 40, color: AppColors.muted),
+                          Icon(Icons.child_care_rounded, size: 40, color: AppColors.muted),
                           const SizedBox(height: 8),
-                          Text('No child profiles found', style: AppText.h3.copyWith(color: AppColors.ink)),
+                          Text('No child profiles found', style: AppText.h3.copyWith(color: Theme.of(context).colorScheme.onSurface)),
                           const SizedBox(height: 4),
                           const Text('Add your child to start tracking health records.', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
                         ],
@@ -85,10 +203,10 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 10),
                     decoration: BoxDecoration(
-                      color: isSelected ? AppColors.lavender.withValues(alpha: 0.6) : Colors.grey.shade50,
-                      borderRadius: BorderRadius.circular(16),
+                      color: isSelected ? AppColors.lavender.withValues(alpha: 0.6) : Theme.of(context).cardColor,
+                      borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: isSelected ? AppColors.primary : Colors.grey.shade200,
+                        color: isSelected ? AppColors.primary : Theme.of(context).dividerColor,
                         width: isSelected ? 1.5 : 1,
                       ),
                     ),
@@ -96,11 +214,11 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                       leading: CircleAvatar(
                         radius: 22,
-                        backgroundColor: isSelected ? AppColors.primary : Colors.grey.shade200,
+                        backgroundColor: isSelected ? AppColors.primary : Theme.of(context).dividerColor,
                         child: Text(
                           c.name.isNotEmpty ? c.name[0].toUpperCase() : 'C',
                           style: TextStyle(
-                            color: isSelected ? Colors.white : AppColors.ink,
+                            color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
                             fontWeight: FontWeight.w800,
                             fontSize: 16,
                           ),
@@ -111,7 +229,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                         style: AppText.h3.copyWith(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
-                          color: isSelected ? AppColors.primary : AppColors.ink,
+                          color: isSelected ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       subtitle: Text(
@@ -122,6 +240,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                           ? const Icon(Icons.check_circle_rounded, color: AppColors.primary, size: 24)
                           : null,
                       onTap: () {
+                        Haptics.selection();
                         ref.read(selectedChildIdProvider.notifier).state = c.id;
                         Navigator.pop(ctx);
                       },
@@ -140,8 +259,8 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(6))),
       builder: (ctx) {
         return Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
@@ -179,7 +298,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                   time: 'Confirmed',
                   onTap: () {
                     Navigator.pop(ctx);
-                    context.push('/parent/appointments');
+                    context.go('/parent/appointments');
                   },
                 )
               else
@@ -188,9 +307,9 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                   child: Center(
                     child: Column(
                       children: [
-                        const Icon(Icons.notifications_none_rounded, size: 40, color: AppColors.muted),
+                        Icon(Icons.notifications_none_rounded, size: 40, color: AppColors.muted),
                         const SizedBox(height: 8),
-                        Text('No New Notifications', style: AppText.h3.copyWith(fontWeight: FontWeight.w700, color: AppColors.ink)),
+                        Text('No New Notifications', style: AppText.h3.copyWith(fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)),
                         const SizedBox(height: 4),
                         const Text('You will be alerted about upcoming visits and vaccine schedules here.', textAlign: TextAlign.center, style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
                       ],
@@ -214,19 +333,19 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: Theme.of(context).dividerColor),
         ),
         child: Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: iconColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(6)),
               child: Icon(icon, color: iconColor, size: 22),
             ),
             const SizedBox(width: 12),
@@ -261,26 +380,24 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
     final upcomingAppt = apptsAsync?.valueOrNull?.where((a) => a.isUpcoming).firstOrNull;
     final rxAsync = currentChild != null ? ref.watch(prescriptionsProvider(currentChild.id)) : null;
     final activeRx = rxAsync?.valueOrNull?.firstOrNull;
+    final isDark = AppColors.isDark(context);
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
         leading: Builder(
           builder: (context) => IconButton(
-            icon: const Icon(Icons.menu_rounded, color: AppColors.ink, size: 24),
+            icon: Icon(Icons.menu_rounded,
+                color: Theme.of(context).colorScheme.onSurface, size: 24),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
         centerTitle: true,
-        title: const BrandMark(size: 38, showName: true, light: false),
+        title: const PediaCareWordmark(fontSize: 22),
         actions: [
           Stack(
             children: [
               IconButton(
-                icon: const Icon(Icons.notifications_none_rounded,
-                    color: AppColors.ink, size: 24),
+                icon: Icon(Icons.notifications_none_rounded,
+                    color: Theme.of(context).colorScheme.onSurface, size: 24),
                 onPressed: () => _showNotificationsSheet(context, upcomingAppt),
               ),
               if (upcomingAppt != null)
@@ -302,95 +419,152 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
         ],
       ),
       drawer: Drawer(
+        backgroundColor: isDark ? AppColors.darkSurface : Colors.white,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.horizontal(right: Radius.circular(6)),
+        ),
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(color: AppColors.primary),
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                MediaQuery.of(context).padding.top + 20,
+                20,
+                22,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF1E40AF), AppColors.primary, Color(0xFF0EA5E9)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.only(bottomRight: Radius.circular(6)),
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  const PediaCareTwinLogo(size: 48),
-                  const SizedBox(height: 10),
-                  Text(
-                    'PediaCare Health',
-                    style: AppText.h2.copyWith(color: Colors.white),
+                  const BrandMark(
+                    size: 46,
+                    showName: true,
+                    light: true,
+                    subtitle: 'PARENT CARE PORTAL',
                   ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Parent Portal',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          currentChild != null ? Icons.child_care_rounded : Icons.family_restroom_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            currentChild != null
+                                ? 'Active Child: ${currentChild.name}'
+                                : 'No active child selected',
+                            style: AppText.small.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
+            const SizedBox(height: 8),
             ListTile(
-              leading: const Icon(Icons.calendar_today_rounded, color: AppColors.primary),
-              title: const Text('Appointments & Visits'),
-              subtitle: const Text('Doctor visits, tokens & bookings'),
+              leading: const IconBadge(icon: Icons.chat_bubble_outline_rounded, color: AppColors.orange, size: 38),
+              title: Text('Message Doctor', style: AppText.bodyBold),
+              subtitle: Text('Direct chat with your pediatrician', style: AppText.small),
               onTap: () {
                 Navigator.pop(context);
-                context.push('/parent/appointments');
+                context.push('/parent/chat');
               },
             ),
             ListTile(
-              leading: const Icon(Icons.medication_outlined, color: AppColors.primary),
-              title: const Text('Medicine Tracker'),
-              subtitle: const Text('Daily schedules & dose reminders'),
+              leading: const IconBadge(icon: Icons.qr_code_scanner_rounded, color: AppColors.primary, size: 38),
+              title: Text('Join a Clinic', style: AppText.bodyBold),
+              subtitle: Text('Scan clinic QR or enter join code', style: AppText.small),
               onTap: () {
                 Navigator.pop(context);
-                context.push('/parent/med-tracker');
+                context.push('/parent/join-clinic');
               },
             ),
             ListTile(
-              leading: const Icon(Icons.health_and_safety_outlined, color: AppColors.primary),
-              title: const Text('Symptom Checker & Triage'),
-              subtitle: const Text('Fever & symptom guide'),
+              leading: const IconBadge(icon: Icons.show_chart_rounded, color: AppColors.mint, size: 38),
+              title: Text('Growth Charts', style: AppText.bodyBold),
+              subtitle: Text('Weight, height & WHO percentiles', style: AppText.small),
               onTap: () {
                 Navigator.pop(context);
-                context.push('/parent/symptom-checker');
+                context.push('/parent/growth');
               },
             ),
             ListTile(
-              leading: const Icon(Icons.track_changes_rounded, color: AppColors.primary),
-              title: const Text('Development Milestones'),
-              subtitle: const Text('CDC / WHO 5-6 Yrs checklist'),
+              leading: const IconBadge(icon: Icons.person_outline_rounded, color: Color(0xFF0EA5E9), size: 38),
+              title: Text('Parent Profile & Settings', style: AppText.bodyBold),
+              subtitle: Text('Account details & preferences', style: AppText.small),
               onTap: () {
                 Navigator.pop(context);
-                context.push('/parent/milestones');
+                context.push('/parent/profile');
+              },
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Divider(),
+            ),
+            SwitchListTile(
+              secondary: IconBadge(
+                icon: isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                color: AppColors.primary,
+                size: 38,
+              ),
+              title: Text('Dark Mode', style: AppText.bodyBold.copyWith(color: Theme.of(context).colorScheme.onSurface)),
+              subtitle: Text(isDark ? 'Dark theme active' : 'Light theme active', style: AppText.small),
+              value: isDark,
+              onChanged: (v) {
+                ref.read(themeModeProvider.notifier).state =
+                    v ? ThemeMode.dark : ThemeMode.light;
               },
             ),
             ListTile(
-              leading: const Icon(Icons.emergency_outlined, color: AppColors.danger),
-              title: const Text('Emergency SOS & First Aid'),
-              subtitle: const Text('Hotlines & life-saving guides'),
-              onTap: () {
-                Navigator.pop(context);
-                context.push('/parent/emergency');
-              },
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.switch_account_rounded, color: AppColors.primary),
-              title: const Text('Switch to Doctor View'),
-              onTap: () {
-                Navigator.pop(context);
-                context.go('/doctor/dashboard');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.person_add_outlined, color: AppColors.primary),
-              title: const Text('Add Another Child'),
-              onTap: () {
-                Navigator.pop(context);
-                context.push('/parent/add-child');
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.logout_rounded, color: Colors.red),
-              title: const Text('Sign Out'),
+              leading: const IconBadge(icon: Icons.medical_services_outlined, color: AppColors.purple, size: 38),
+              title: Text('Doctor Portal Login', style: AppText.bodyBold),
+              subtitle: Text('Switch to clinician account', style: AppText.small),
               onTap: () async {
+                Navigator.pop(context);
+                await ref.read(authRepositoryProvider).signOut();
+                ref.read(currentUserRoleProvider.notifier).state = null;
+                if (context.mounted) {
+                  context.go('/login?role=doctor');
+                }
+              },
+            ),
+            ListTile(
+              leading: const IconBadge(icon: Icons.logout_rounded, color: AppColors.danger, size: 38),
+              title: Text('Sign Out', style: AppText.bodyBold.copyWith(color: AppColors.danger)),
+              onTap: () async {
+                final ok = await confirmDialog(
+                  context,
+                  title: 'Sign out?',
+                  message: 'You can sign back in any time.',
+                  confirmLabel: 'Sign out',
+                  destructive: true,
+                );
+                if (!ok || !context.mounted) return;
                 Navigator.pop(context);
                 await ref.read(authRepositoryProvider).signOut();
                 ref.read(currentUserRoleProvider.notifier).state = null;
@@ -400,15 +574,14 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                 }
               },
             ),
+            const SizedBox(height: 16),
           ],
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+          children: [
               // Greeting Section
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -422,7 +595,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                           style: AppText.h1.copyWith(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.ink,
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -440,7 +613,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                   const SizedBox(width: 12),
                   // Parent profile avatar (Enlarged 3D Illustration)
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(6),
                     child: Container(
                       width: 52,
                       height: 52,
@@ -460,13 +633,13 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                 Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    onTap: () => context.push('/parent/add-child'),
-                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => context.push('/parent/child/add'),
+                    borderRadius: BorderRadius.circular(6),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
                         color: AppColors.lavender.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(6),
                         border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
                       ),
                       child: Row(
@@ -501,101 +674,146 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: () => _showChildPicker(context),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(6),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                       decoration: BoxDecoration(
-                        color: AppColors.lavender.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(18),
+                        color: isDark
+                            ? AppColors.darkCard
+                            : AppColors.lavender.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.darkLine
+                              : AppColors.primary.withValues(alpha: 0.16),
+                        ),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(16),
-                            child: Image.asset(
-                              'assets/images/avatar_child.png',
-                              width: 52,
-                              height: 52,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
+                          Row(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(6),
+                                child: Image.asset(
+                                  'assets/images/avatar_child.png',
+                                  width: 52,
+                                  height: 52,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Flexible(
-                                      child: Text(
-                                        currentChild.name,
-                                        style: AppText.h3.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                          fontSize: 16,
-                                          color: AppColors.ink,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    if (currentChild.bloodGroup != null) ...[
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primary.withValues(alpha: 0.12),
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        child: Text(
-                                          currentChild.bloodGroup!,
-                                          style: const TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w800,
-                                            color: AppColors.primary,
+                                    Row(
+                                      children: [
+                                        Flexible(
+                                          child: Text(
+                                            currentChild.name,
+                                            style: AppText.h3.copyWith(
+                                              fontWeight: FontWeight.w800,
+                                              fontSize: 16,
+                                              color: isDark ? AppColors.darkInk : Theme.of(context).colorScheme.onSurface,
+                                            ),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
+                                        if (currentChild.bloodGroup != null) ...[
+                                          const SizedBox(width: 8),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primary.withValues(alpha: 0.14),
+                                              borderRadius: BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              currentChild.bloodGroup!,
+                                              style: TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w800,
+                                                color: isDark ? AppColors.primaryLight : AppColors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${currentChild.age} • ${currentChild.gender[0].toUpperCase()}${currentChild.gender.substring(1)}',
+                                      style: AppText.muted.copyWith(
+                                        fontSize: 12.5,
+                                        color: isDark ? AppColors.darkMuted : AppColors.muted,
                                       ),
-                                    ],
+                                    ),
                                   ],
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '${currentChild.age} • ${currentChild.gender[0].toUpperCase()}${currentChild.gender.substring(1)}${currentChild.weightKg != null ? ' • ${currentChild.weightKg} kg' : ''}',
-                                  style: AppText.muted.copyWith(fontSize: 12.5),
+                              ),
+                              InkWell(
+                                onTap: () => _showEditChildSheet(context, currentChild),
+                                borderRadius: BorderRadius.circular(6),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? AppColors.darkSurface
+                                        : Colors.white.withValues(alpha: 0.85),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Icon(
+                                    Icons.edit_outlined,
+                                    color: isDark ? AppColors.primaryLight : AppColors.primary,
+                                    size: 18,
+                                  ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 6),
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  color: isDark
+                                      ? AppColors.darkSurface
+                                      : Colors.white.withValues(alpha: 0.85),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  color: isDark ? AppColors.primaryLight : AppColors.primary,
+                                  size: 20,
+                                ),
+                              ),
+                            ],
                           ),
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.8),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Icon(
-                              Icons.keyboard_arrow_down_rounded,
-                              color: AppColors.primary,
-                              size: 20,
-                            ),
+                          const SizedBox(height: 10),
+                          Divider(
+                            height: 1,
+                            color: isDark
+                                ? AppColors.darkLine
+                                : AppColors.primary.withValues(alpha: 0.12),
                           ),
+                          const SizedBox(height: 10),
+                          _ChildVitalsStrip(child: currentChild),
                         ],
                       ),
                     ),
                   ),
                 ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 12),
 
               // Emergency SOS Quick Access Pill
               Material(
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () => context.push('/parent/emergency'),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(6),
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFEF2F2),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: const Color(0xFFFECACA)),
                     ),
                     child: Row(
@@ -627,12 +845,12 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
               ),
               const SizedBox(height: 18),
 
-              // Quick Actions Grid (3x2) - 3D PNG Icons Fill The Space Without Rigid Card Elements
+              // Quick Actions Grid (3x2)
               GridView.count(
                 crossAxisCount: 3,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 18,
+                mainAxisSpacing: 16,
                 crossAxisSpacing: 10,
                 childAspectRatio: 0.80,
                 children: [
@@ -681,7 +899,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
                   ),
                   child: Row(
@@ -691,7 +909,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Icon(Icons.calendar_month_rounded, color: AppColors.primary, size: 22),
                       ),
@@ -732,7 +950,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                               style: AppText.h3.copyWith(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.ink,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                             Text(
@@ -748,7 +966,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                         ),
                         onPressed: () => context.push('/parent/appointments'),
                         child: const Text('View', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
@@ -766,7 +984,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: AppColors.lavender.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
                   ),
                   child: Row(
@@ -776,7 +994,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                         height: 44,
                         decoration: BoxDecoration(
                           color: AppColors.primary.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Icon(Icons.medication_rounded, color: AppColors.primary, size: 22),
                       ),
@@ -799,7 +1017,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                               style: AppText.h3.copyWith(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.ink,
+                                color: Theme.of(context).colorScheme.onSurface,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -815,7 +1033,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                         ),
                         onPressed: () => context.push('/parent/med-tracker'),
                         child: const Text('Track', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5)),
@@ -831,7 +1049,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: () => context.push('/parent/vaccines'),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(6),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -841,7 +1059,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Row(
                       children: [
@@ -883,7 +1101,7 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
                                 style: AppText.h2.copyWith(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w800,
-                                  color: AppColors.ink,
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -911,10 +1129,129 @@ class _ParentHomeScreenState extends ConsumerState<ParentHomeScreen> {
               ),
               const SizedBox(height: 24),
             ],
-          ),
         ),
       ),
-      bottomNavigationBar: const ParentBottomNav(currentIndex: 0),
+      bottomNavigationBar:
+          widget.embedded ? null : const ParentBottomNav(currentIndex: 0),
+    );
+  }
+}
+
+class _ChildVitalsStrip extends StatelessWidget {
+  const _ChildVitalsStrip({required this.child});
+
+  final Child child;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasAllergy = child.allergies != null &&
+        child.allergies!.trim().isNotEmpty &&
+        child.allergies!.trim().toLowerCase() != 'none';
+    final bmi = (child.weightKg != null &&
+            child.heightCm != null &&
+            child.heightCm! > 0)
+        ? child.weightKg! / ((child.heightCm! / 100) * (child.heightCm! / 100))
+        : null;
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          _VitalChip(
+            icon: Icons.monitor_weight_outlined,
+            label: 'Weight',
+            value: child.weightKg != null
+                ? '${child.weightKg!.toStringAsFixed(1)} kg'
+                : 'Not set',
+            color: AppColors.primary,
+            bg: AppColors.primarySoft,
+          ),
+          const SizedBox(width: 8),
+          _VitalChip(
+            icon: Icons.height_rounded,
+            label: 'Height',
+            value: child.heightCm != null
+                ? '${child.heightCm!.toStringAsFixed(0)} cm'
+                : 'Not set',
+            color: AppColors.mint,
+            bg: AppColors.mintSoft,
+          ),
+          if (bmi != null) ...[
+            const SizedBox(width: 8),
+            _VitalChip(
+              icon: Icons.speed_rounded,
+              label: 'BMI',
+              value: bmi.toStringAsFixed(1),
+              color: AppColors.purple,
+              bg: AppColors.lavender,
+            ),
+          ],
+          if (hasAllergy) ...[
+            const SizedBox(width: 8),
+            _VitalChip(
+              icon: Icons.warning_amber_rounded,
+              label: 'Allergy',
+              value: child.allergies!,
+              color: AppColors.danger,
+              bg: AppColors.dangerSoft,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _VitalChip extends StatelessWidget {
+  const _VitalChip({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.bg,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(
+          color: isDark ? AppColors.darkLine : color.withValues(alpha: 0.18),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(
+            '$label: ',
+            style: AppText.small.copyWith(
+              color: isDark ? AppColors.darkMuted : AppColors.muted,
+              fontWeight: FontWeight.w600,
+              fontSize: 11.5,
+            ),
+          ),
+          Text(
+            value,
+            style: AppText.small.copyWith(
+              color: isDark ? AppColors.darkInk : Theme.of(context).colorScheme.onSurface,
+              fontWeight: FontWeight.w700,
+              fontSize: 11.5,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -932,23 +1269,23 @@ class _QuickActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(6),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // 3D PNG Icon filling the space prominently (Enlarged)
               Image.asset(
                 imageAsset,
-                width: 68,
-                height: 68,
+                width: 64,
+                height: 64,
                 fit: BoxFit.contain,
               ),
               const SizedBox(height: 6),
@@ -961,7 +1298,7 @@ class _QuickActionTile extends StatelessWidget {
                   style: AppText.bodyBold.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
+                    color: isDark ? AppColors.darkInk : Theme.of(context).colorScheme.onSurface,
                     height: 1.2,
                   ),
                 ),

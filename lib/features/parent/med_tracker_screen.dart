@@ -61,7 +61,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
       SnackBar(
         backgroundColor: const Color(0xFF0F766E),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         content: Row(
           children: [
             const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
@@ -86,7 +86,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
       SnackBar(
         backgroundColor: const Color(0xFF1E293B),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         content: Text(
           'Snoozed ${dose.medicineName} for $minutes minutes.',
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
@@ -115,9 +115,9 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
@@ -155,7 +155,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                   labelText: 'Medicine Name',
                   hintText: 'e.g. Augmentin 228mg',
                   prefixIcon: const Icon(Icons.medication_outlined, color: AppColors.primary),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 14),
@@ -166,7 +166,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                       value: selectedForm,
                       decoration: InputDecoration(
                         labelText: 'Form',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                       items: const [
                         DropdownMenuItem(value: 'Syrup', child: Text('Syrup')),
@@ -184,7 +184,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                       decoration: InputDecoration(
                         labelText: 'Dose',
                         hintText: '5 mL',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
                   ),
@@ -195,7 +195,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                 value: selectedSlot,
                 decoration: InputDecoration(
                   labelText: 'Time Slot',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 items: const [
                   DropdownMenuItem(value: 'Morning (08:00 AM)', child: Text('Morning (08:00 AM)')),
@@ -212,7 +212,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: () {
                     final name = nameCtrl.text.trim();
@@ -254,19 +254,19 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
     final currentChild = selectedChild ?? (allChildren.isNotEmpty ? allChildren.first : null);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Medicine Tracker',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
         actions: [
           IconButton(
@@ -287,12 +287,12 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: AppColors.lavender.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(6),
                       child: Image.asset(
                         'assets/images/avatar_child.png',
                         width: 46,
@@ -357,14 +357,13 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                     final isSelected = i == _selectedDayIndex;
                     return InkWell(
                       onTap: () => setState(() => _selectedDayIndex = i),
-                      borderRadius: BorderRadius.circular(16),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                      borderRadius: BorderRadius.circular(6),
+                      child: Container(
                         width: 54,
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         decoration: BoxDecoration(
                           color: isSelected ? AppColors.primary : const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: isSelected ? AppColors.primary : AppColors.line.withValues(alpha: 0.8),
                           ),
@@ -379,7 +378,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                                 fontSize: 12,
                                 height: 1.25,
                                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                                color: isSelected ? Colors.white : AppColors.ink,
+                                color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -400,7 +399,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(6),
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.primary.withValues(alpha: 0.25),
@@ -510,7 +509,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.line),
                   ),
                   child: Column(
@@ -521,10 +520,10 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                           color: AppColors.lavender.withValues(alpha: 0.6),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.medication_liquid_outlined, size: 36, color: AppColors.primary),
+                        child: Icon(Icons.medication_liquid_outlined, size: 36, color: AppColors.primary),
                       ),
                       const SizedBox(height: 12),
-                      Text('No Active Medication Schedules', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                      Text('No Active Medication Schedules', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                       const SizedBox(height: 6),
                       const Text(
                         'Tap "+ Add Dose" above to schedule pediatric syrups, drops, or tablets for your child.',
@@ -549,7 +548,7 @@ class _MedTrackerScreenState extends ConsumerState<MedTrackerScreen> {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: const Color(0xFFFEF3C7).withValues(alpha: 0.6),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: const Color(0xFFFDE68A)),
                 ),
                 child: Row(
@@ -614,8 +613,8 @@ class _DoseCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(
           color: isTaken ? const Color(0xFF36C6B0).withValues(alpha: 0.5) : AppColors.line.withValues(alpha: 0.7),
         ),
@@ -638,7 +637,7 @@ class _DoseCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: isTaken ? AppColors.mintSoft : AppColors.lavender,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   isTaken ? Icons.check_circle_rounded : Icons.medication_rounded,
@@ -660,7 +659,7 @@ class _DoseCard extends StatelessWidget {
                               fontWeight: FontWeight.w800,
                               fontSize: 15,
                               decoration: isTaken ? TextDecoration.lineThrough : null,
-                              color: isTaken ? AppColors.muted : AppColors.ink,
+                              color: isTaken ? AppColors.muted : Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -672,10 +671,10 @@ class _DoseCard extends StatelessWidget {
                           ),
                           child: Text(
                             dose.time,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.ink,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                           ),
                         ),
@@ -736,7 +735,7 @@ class _DoseCard extends StatelessWidget {
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                     ),
                     icon: const Icon(Icons.check_rounded, size: 18),
                     label: const Text('Mark Given', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
@@ -750,10 +749,10 @@ class _DoseCard extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       side: const BorderSide(color: AppColors.line),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                     ),
                     onPressed: () => onSnooze(30),
-                    child: const Text('Snooze 30m', style: TextStyle(color: AppColors.ink, fontSize: 12, fontWeight: FontWeight.w600)),
+                    child: Text('Snooze 30m', style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600)),
                   ),
                 ),
               ],

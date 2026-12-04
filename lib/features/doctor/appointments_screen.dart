@@ -9,7 +9,9 @@ import '../../providers.dart';
 import 'doctor_bottom_nav.dart';
 
 class DoctorAppointmentsScreen extends ConsumerStatefulWidget {
-  const DoctorAppointmentsScreen({super.key});
+  const DoctorAppointmentsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   ConsumerState<DoctorAppointmentsScreen> createState() => _DoctorAppointmentsScreenState();
@@ -31,9 +33,9 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) {
         return StatefulBuilder(
@@ -126,7 +128,7 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
                         child: FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: AppColors.primary,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                           ),
                           onPressed: () {
                             if (!formKey.currentState!.validate()) return;
@@ -178,9 +180,9 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
     }).toList();
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
@@ -196,9 +198,9 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
         ),
         title: Column(
           children: [
-            const Text(
+            Text(
               'Doctor Appointments',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
             ),
             Text(
               '${currentDoc.name} • ${clinic?.name ?? 'Practice'}',
@@ -279,7 +281,7 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.primary,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                             ),
                             onPressed: () => _showNewAppointmentModal(context, currentDoc),
                             icon: const Icon(Icons.add_rounded, size: 18),
@@ -289,41 +291,41 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
                       ),
                     ),
                   )
-                : ListView.builder(
+                : SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
-                    itemCount: filteredAppointments.length,
-                    itemBuilder: (context, index) {
-                      final appt = filteredAppointments[index];
-                      final isCompleted = appt.status.toLowerCase() == 'completed';
-
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: isCompleted ? AppColors.mint.withValues(alpha: 0.5) : AppColors.line,
-                            width: isCompleted ? 1.4 : 1,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.03),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: AppColors.isDark(context) ? AppColors.darkLine : AppColors.line,
                         ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.03),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        children: [
+                          for (var index = 0; index < filteredAppointments.length; index++) ...[
+                            Builder(
+                              builder: (context) {
+                                final appt = filteredAppointments[index];
+                                final isCompleted = appt.status.toLowerCase() == 'completed';
+                                return Padding(
+                                  padding: const EdgeInsets.all(14),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
                               // Top Row: Patient Info + Time Badge
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   ClipRRect(
-                                    borderRadius: BorderRadius.circular(14),
+                                    borderRadius: BorderRadius.circular(6),
                                     child: Image.asset(
                                       appt.avatarPath,
                                       width: 48,
@@ -420,9 +422,9 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
                                 width: double.infinity,
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: Colors.grey.shade50,
+                                  color: Theme.of(context).cardColor,
                                   borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(color: Colors.grey.shade200),
+                                  border: Border.all(color: Theme.of(context).dividerColor),
                                 ),
                                 child: Row(
                                   children: [
@@ -431,7 +433,7 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
                                     Expanded(
                                       child: Text(
                                         appt.condition,
-                                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.ink),
+                                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface),
                                       ),
                                     ),
                                   ],
@@ -464,11 +466,20 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
                                       ),
                                       onPressed: () {
                                         final newStatus = isCompleted ? 'Scheduled' : 'Completed';
-                                        ref.read(doctorPatientsProvider.notifier).updatePatientStatus(currentDoc.id, appt.id, newStatus);
+                                        final apptStatus = isCompleted ? 'booked' : 'completed';
+                                        final existingMap = ref.read(doctorPatientsProvider)[currentDoc.id] ?? [];
+                                        if (existingMap.any((p) => p.id == appt.id)) {
+                                          ref.read(doctorPatientsProvider.notifier).updatePatientStatus(currentDoc.id, appt.id, newStatus);
+                                        } else {
+                                          ref.read(doctorPatientsProvider.notifier).addPatientToDoctor(
+                                            currentDoc.id,
+                                            appt.copyWith(status: newStatus),
+                                          );
+                                        }
                                         final appts = ref.read(localAppointmentsProvider);
                                         for (final a in appts) {
                                           if (a.childId == appt.id || a.id == appt.id) {
-                                            ref.read(localAppointmentsProvider.notifier).updateStatus(a.id, newStatus.toLowerCase());
+                                            ref.read(localAppointmentsProvider.notifier).updateStatus(a.id, apptStatus);
                                           }
                                         }
                                         showToast(context, 'Appointment marked as $newStatus');
@@ -480,18 +491,25 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
                                       ),
                                     ),
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
+                                  ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                          if (index < filteredAppointments.length - 1)
+                            const Divider(height: 1),
+                        ],
+                      ],
+                    ),
                   ),
+                ),
           ),
         ],
       ),
-      bottomNavigationBar: const DoctorBottomNav(currentIndex: 2),
+      bottomNavigationBar:
+          widget.embedded ? null : const DoctorBottomNav(currentIndex: 2),
     );
   }
 
@@ -501,14 +519,14 @@ class _DoctorAppointmentsScreenState extends ConsumerState<DoctorAppointmentsScr
       label: Text('$label ($count)'),
       selected: isSelected,
       selectedColor: AppColors.lavender,
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Theme.of(context).cardColor,
       labelStyle: TextStyle(
         fontSize: 12,
         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-        color: isSelected ? AppColors.primary : AppColors.ink,
+        color: isSelected ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(6),
         side: BorderSide(
           color: isSelected ? AppColors.primary : AppColors.line,
         ),

@@ -49,7 +49,7 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         title: Text(
           'Add Clinical Note for ${child.name}',
           style: AppText.h3.copyWith(fontWeight: FontWeight.w800, fontSize: 16.5),
@@ -122,7 +122,7 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
         return StatefulBuilder(
           builder: (context, setDlgState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               title: Text(
                 'Schedule Follow-up: ${child.name}',
                 style: AppText.h3.copyWith(fontWeight: FontWeight.w800, fontSize: 16.5),
@@ -148,7 +148,7 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: Colors.grey.shade50,
+                        color: Theme.of(context).cardColor,
                         border: Border.all(color: AppColors.line),
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -242,8 +242,8 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(6))),
       builder: (ctx) {
         return Padding(
           padding: EdgeInsets.only(
@@ -304,7 +304,7 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                     ),
                     onPressed: () {
                       final w = double.tryParse(weightCtrl.text.trim()) ?? child.weightKg;
@@ -367,9 +367,9 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
     final parentPhone = child.parentPhone ?? docPatient?.parentPhone ?? '';
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -380,7 +380,7 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
           'Patient Details',
           style: AppText.h2.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         actions: [
@@ -392,226 +392,217 @@ class _PatientDetailScreenState extends ConsumerState<PatientDetailScreen>
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Patient Header Card
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.line),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.02),
-                      blurRadius: 10,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: Image.asset(
-                        docPatient?.avatarPath ?? 'assets/images/avatar_child.png',
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
-                          width: 64,
-                          height: 64,
-                          color: AppColors.lavender,
-                          child: const Icon(Icons.person_rounded, size: 36, color: AppColors.primary),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  childName,
-                                  style: AppText.h2.copyWith(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.ink,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.1),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  bloodGroup,
-                                  style: const TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            '$childAge • $childGender • ${numFmt(weight)} kg',
-                            style: AppText.muted.copyWith(fontSize: 12.5),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              'Parent: $parentName ($parentPhone)',
-                              style: const TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primary,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Tab Bar
-            TabBar(
-              controller: _tabController,
-              labelColor: AppColors.primary,
-              unselectedLabelColor: AppColors.muted,
-              labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-              unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
-              indicatorColor: AppColors.primary,
-              indicatorWeight: 2.5,
-              tabs: const [
-                Tab(text: 'Overview'),
-                Tab(text: 'History'),
-                Tab(text: 'Growth'),
-                Tab(text: 'Vaccines'),
-              ],
-            ),
-            const Divider(color: AppColors.line, height: 1),
-
-            // Tab Bar View content
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  // Overview Tab
-                  ListView(
-                    padding: const EdgeInsets.all(20),
-                    children: [
-                      // Medical Details Cards
-                      _ClinicalInfoCard(
-                        icon: Icons.shield_outlined,
-                        iconColor: AppColors.danger,
-                        title: 'Allergies & Drug Sensitivities',
-                        content: allergies,
-                      ),
-                      const SizedBox(height: 12),
-                      _ClinicalInfoCard(
-                        icon: Icons.healing_outlined,
-                        iconColor: const Color(0xFF8B5CF6),
-                        title: 'Chief Complaint / Chronic Conditions',
-                        content: conditions,
-                      ),
-                      const SizedBox(height: 12),
-                      _ClinicalInfoCard(
-                        icon: Icons.monitor_weight_outlined,
-                        iconColor: AppColors.mint,
-                        title: 'Physical Vitals',
-                        content: 'Weight: ${numFmt(weight)} kg • Height: ${numFmt(child.heightCm ?? 115.0)} cm • Blood: $bloodGroup',
-                      ),
-                      const SizedBox(height: 12),
-                      _ClinicalInfoCard(
-                        icon: Icons.phone_in_talk_outlined,
-                        iconColor: AppColors.primary,
-                        title: 'Parent & Emergency Contact',
-                        content: '$parentName • Phone: $parentPhone',
-                      ),
-                      const SizedBox(height: 24),
-
-                      // Quick Action Buttons (Prescription, Add Note, Follow-up)
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _ActionIconButton(
-                            label: 'Prescription',
-                            imageAsset: 'assets/images/prescription_badge.png',
-                            onTap: () {
-                              context.push(
-                                '/doctor/patient/${widget.childId}/prescribe${widget.appointmentId != null ? "?appointmentId=${widget.appointmentId}" : ""}',
-                              );
-                            },
-                          ),
-                          _ActionIconButton(
-                            label: 'Add Note',
-                            icon: Icons.note_add_outlined,
-                            onTap: () => _showAddNoteDialog(context, child),
-                          ),
-                          _ActionIconButton(
-                            label: 'Follow-up',
-                            imageAsset: 'assets/images/book_appointment.png',
-                            onTap: () => _showScheduleFollowUpDialog(context, child),
-                          ),
-                        ],
+        child: NestedScrollView(
+          headerSliverBuilder: (context, innerBoxIsScrolled) => [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).cardColor,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: AppColors.line),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.02),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
-
-                  // History Tab (Past Visits & Prescriptions)
-                  _PatientHistoryTab(childId: child.id),
-
-                  // Growth Tab (Percentile Curves & Measurements)
-                  GrowthView(key: ValueKey(child.id), child: child),
-
-                  // Vaccines Tab (Immunization Status)
-                  VaccinesView(key: ValueKey(child.id), childId: child.id),
-                ],
-              ),
-            ),
-
-            // Bottom Update Record Button
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
-                  onPressed: () => _showUpdateRecordDialog(context, child),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: Image.asset(
+                          docPatient?.avatarPath ?? 'assets/images/avatar_child.png',
+                          width: 64,
+                          height: 64,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 64,
+                            height: 64,
+                            color: AppColors.lavender,
+                            child: const Icon(Icons.person_rounded, size: 36, color: AppColors.primary),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    childName,
+                                    style: AppText.h2.copyWith(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800,
+                                      color: Theme.of(context).colorScheme.onSurface,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    bloodGroup,
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              '$childAge • $childGender • ${numFmt(weight)} kg',
+                              style: AppText.muted.copyWith(fontSize: 12.5),
+                            ),
+                            const SizedBox(height: 4),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEFF6FF),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                'Parent: $parentName ($parentPhone)',
+                                style: const TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  icon: const Icon(Icons.edit_note_rounded, size: 20),
-                  label: const Text('Update Clinical Record', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
               ),
             ),
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  TabBar(
+                    controller: _tabController,
+                    labelColor: AppColors.primary,
+                    unselectedLabelColor: AppColors.muted,
+                    labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                    unselectedLabelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
+                    indicatorColor: AppColors.primary,
+                    indicatorWeight: 2.5,
+                    tabs: const [
+                      Tab(text: 'Overview'),
+                      Tab(text: 'History'),
+                      Tab(text: 'Growth'),
+                      Tab(text: 'Vaccines'),
+                    ],
+                  ),
+                  const Divider(color: AppColors.line, height: 1),
+                ],
+              ),
+            ),
           ],
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+              // Overview Tab (Boxy ListView)
+              ListView(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                children: [
+                  _ClinicalInfoCard(
+                    icon: Icons.shield_outlined,
+                    iconColor: AppColors.danger,
+                    title: 'Allergies & Drug Sensitivities',
+                    content: allergies,
+                  ),
+                  const SizedBox(height: 10),
+                  _ClinicalInfoCard(
+                    icon: Icons.healing_outlined,
+                    iconColor: const Color(0xFF8B5CF6),
+                    title: 'Chief Complaint / Chronic Conditions',
+                    content: conditions,
+                  ),
+                  const SizedBox(height: 10),
+                  _ClinicalInfoCard(
+                    icon: Icons.monitor_weight_outlined,
+                    iconColor: AppColors.mint,
+                    title: 'Physical Vitals',
+                    content: 'Weight: ${numFmt(weight)} kg • Height: ${numFmt(child.heightCm ?? 115.0)} cm • Blood: $bloodGroup',
+                  ),
+                  const SizedBox(height: 10),
+                  _ClinicalInfoCard(
+                    icon: Icons.phone_in_talk_outlined,
+                    iconColor: AppColors.primary,
+                    title: 'Parent & Emergency Contact',
+                    content: '$parentName • Phone: $parentPhone',
+                  ),
+                  const SizedBox(height: 18),
+                  Text('Clinical Actions', style: AppText.h3),
+                  const SizedBox(height: 10),
+                  _PatientActionListTile(
+                    icon: Icons.medication_rounded,
+                    color: AppColors.primary,
+                    title: 'Write Prescription',
+                    subtitle: 'Prescribe syrups, tablets & export PDF',
+                    onTap: () {
+                      context.push(
+                        '/doctor/patient/${widget.childId}/prescribe${widget.appointmentId != null ? "?appointmentId=${widget.appointmentId}" : ""}',
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _PatientActionListTile(
+                    icon: Icons.note_add_outlined,
+                    color: AppColors.mint,
+                    title: 'Add Clinical Note',
+                    subtitle: 'Record observations & consultation advice',
+                    onTap: () => _showAddNoteDialog(context, child),
+                  ),
+                  const SizedBox(height: 8),
+                  _PatientActionListTile(
+                    icon: Icons.event_repeat_rounded,
+                    color: AppColors.purple,
+                    title: 'Schedule Follow-up',
+                    subtitle: 'Book next review visit for ${child.name}',
+                    onTap: () => _showScheduleFollowUpDialog(context, child),
+                  ),
+                  const SizedBox(height: 8),
+                  _PatientActionListTile(
+                    icon: Icons.edit_note_rounded,
+                    color: AppColors.amber,
+                    title: 'Update Clinical Record',
+                    subtitle: 'Edit weight, height, allergies & conditions',
+                    onTap: () => _showUpdateRecordDialog(context, child),
+                  ),
+                ],
+              ),
+
+              // History Tab (Past Visits & Prescriptions)
+              _PatientHistoryTab(childId: child.id),
+
+              // Growth Tab (Percentile Curves & Measurements)
+              GrowthView(key: ValueKey(child.id), child: child),
+
+              // Vaccines Tab (Immunization Status)
+              VaccinesView(key: ValueKey(child.id), childId: child.id),
+            ],
+          ),
         ),
       ),
     );
@@ -659,15 +650,15 @@ class _PatientHistoryTab extends ConsumerWidget {
       padding: const EdgeInsets.all(16),
       children: [
         if (prescriptions.isNotEmpty) ...[
-          const Text('Prescriptions & Diagnoses', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.ink)),
+          Text('Prescriptions & Diagnoses', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 8),
           ...prescriptions.map((rx) {
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: AppColors.line),
               ),
               child: InkWell(
@@ -676,7 +667,7 @@ class _PatientHistoryTab extends ConsumerWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: AppColors.lavender, borderRadius: BorderRadius.circular(6)),
                       child: const Icon(Icons.receipt_long_rounded, color: AppColors.primary, size: 22),
                     ),
                     const SizedBox(width: 12),
@@ -701,7 +692,7 @@ class _PatientHistoryTab extends ConsumerWidget {
         ],
 
         if (appointments.isNotEmpty) ...[
-          const Text('Consultation Appointments', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.ink)),
+          Text('Consultation Appointments', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 8),
           ...appointments.map((a) {
             final isCompleted = a.status == 'completed';
@@ -709,8 +700,8 @@ class _PatientHistoryTab extends ConsumerWidget {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: isCompleted ? AppColors.mint.withValues(alpha: 0.4) : AppColors.line),
               ),
               child: Row(
@@ -719,7 +710,7 @@ class _PatientHistoryTab extends ConsumerWidget {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: isCompleted ? AppColors.mint.withValues(alpha: 0.1) : AppColors.lavender,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Icon(Icons.event_available_rounded, color: isCompleted ? AppColors.mint : AppColors.primary, size: 22),
                   ),
@@ -743,23 +734,23 @@ class _PatientHistoryTab extends ConsumerWidget {
 
         if (records.isNotEmpty) ...[
           const SizedBox(height: 16),
-          const Text('Clinical Notes & Vault Reports', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.ink)),
+          Text('Clinical Notes & Vault Reports', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 8),
           ...records.map((r) {
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: AppColors.line),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(Icons.description_outlined, color: AppColors.ink, size: 22),
+                    decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(6)),
+                    child: Icon(Icons.description_outlined, color: Theme.of(context).colorScheme.onSurface, size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -797,103 +788,104 @@ class _ClinicalInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.line),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: iconColor.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, color: iconColor, size: 20),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppText.small.copyWith(
-                    color: AppColors.muted,
-                    fontSize: 11.5,
-                  ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(6),
                 ),
-                const SizedBox(height: 3),
-                Text(
-                  content,
-                  style: AppText.bodyBold.copyWith(
-                    color: AppColors.ink,
-                    fontSize: 13.5,
-                  ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppText.small.copyWith(
+                        color: AppColors.muted,
+                        fontSize: 11.5,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      content,
+                      style: AppText.bodyBold.copyWith(
+                        color: Theme.of(context).colorScheme.onSurface,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        const Divider(height: 1),
+      ],
     );
   }
 }
 
-class _ActionIconButton extends StatelessWidget {
-  const _ActionIconButton({
-    required this.label,
-    this.imageAsset,
-    this.icon,
+class _PatientActionListTile extends StatelessWidget {
+  const _PatientActionListTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
     required this.onTap,
   });
 
-  final String label;
-  final String? imageAsset;
-  final IconData? icon;
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Column(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFDBEAFE)),
-              ),
-              child: imageAsset != null
-                  ? Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Image.asset(imageAsset!, fit: BoxFit.contain),
-                    )
-                  : Icon(icon, color: AppColors.primary, size: 24),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.ink,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(6),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+              child: Row(
+                children: [
+                  IconBadge(icon: icon, color: color, size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: AppText.bodyBold),
+                        const SizedBox(height: 2),
+                        Text(subtitle, style: AppText.small),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.muted),
+                ],
               ),
             ),
-          ],
+          ),
         ),
-      ),
+        const Divider(height: 1),
+      ],
     );
   }
 }

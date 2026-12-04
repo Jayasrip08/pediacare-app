@@ -44,6 +44,8 @@ class Clinic {
     this.phone,
     this.department = ClinicDepartment.pediatrics,
     this.availableDepartments = const [ClinicDepartment.pediatrics],
+    this.headerImageBase64,
+    this.selectedSignatureDoctorId,
   });
 
   final String id;
@@ -54,6 +56,8 @@ class Clinic {
   final String? phone;
   final ClinicDepartment department;
   final List<ClinicDepartment> availableDepartments;
+  final String? headerImageBase64;
+  final String? selectedSignatureDoctorId;
 
   /// "HH:mm" 24h
   final String openTime;
@@ -69,6 +73,9 @@ class Clinic {
     int? slotMinutes,
     ClinicDepartment? department,
     List<ClinicDepartment>? availableDepartments,
+    String? headerImageBase64,
+    bool clearHeaderImage = false,
+    String? selectedSignatureDoctorId,
   }) =>
       Clinic(
         id: id,
@@ -82,6 +89,11 @@ class Clinic {
         phone: phone ?? this.phone,
         department: department ?? this.department,
         availableDepartments: availableDepartments ?? this.availableDepartments,
+        headerImageBase64: clearHeaderImage
+            ? null
+            : (headerImageBase64 ?? this.headerImageBase64),
+        selectedSignatureDoctorId:
+            selectedSignatureDoctorId ?? this.selectedSignatureDoctorId,
       );
 
   factory Clinic.fromJson(Map<String, dynamic> j) {
@@ -101,8 +113,26 @@ class Clinic {
       slotMinutes: (j['slot_minutes'] as num).toInt(),
       department: ClinicDepartment.fromKey(j['department'] as String?),
       availableDepartments: deptList,
+      headerImageBase64: j['header_image_base64'] as String?,
+      selectedSignatureDoctorId: j['selected_signature_doctor_id'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'doctor_id': doctorId,
+        'name': name,
+        'join_code': joinCode,
+        'address': address,
+        'phone': phone,
+        'open_time': openTime,
+        'close_time': closeTime,
+        'slot_minutes': slotMinutes,
+        'department': department.key,
+        'available_departments': availableDepartments.map((d) => d.key).toList(),
+        'header_image_base64': headerImageBase64,
+        'selected_signature_doctor_id': selectedSignatureDoctorId,
+      };
 }
 
 // ---------------------------------------------------------------------------
@@ -119,6 +149,7 @@ class DoctorAccount {
     required this.phone,
     this.avatarPath = 'assets/images/avatar_doctor.png',
     this.clinicId,
+    this.signatureBase64,
   });
 
   final String id;
@@ -130,6 +161,7 @@ class DoctorAccount {
   final String phone;
   final String avatarPath;
   final String? clinicId;
+  final String? signatureBase64;
 
   DoctorAccount copyWith({
     String? name,
@@ -140,6 +172,8 @@ class DoctorAccount {
     String? phone,
     String? avatarPath,
     String? clinicId,
+    String? signatureBase64,
+    bool clearSignature = false,
   }) =>
       DoctorAccount(
         id: id,
@@ -151,6 +185,34 @@ class DoctorAccount {
         phone: phone ?? this.phone,
         avatarPath: avatarPath ?? this.avatarPath,
         clinicId: clinicId ?? this.clinicId,
+        signatureBase64:
+            clearSignature ? null : (signatureBase64 ?? this.signatureBase64),
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'email': email,
+        'pin': pin,
+        'specialty': specialty,
+        'reg_no': regNo,
+        'phone': phone,
+        'avatar_path': avatarPath,
+        'clinic_id': clinicId,
+        'signature_base64': signatureBase64,
+      };
+
+  factory DoctorAccount.fromJson(Map<String, dynamic> j) => DoctorAccount(
+        id: j['id'] as String,
+        name: (j['name'] as String?) ?? '',
+        email: (j['email'] as String?) ?? '',
+        pin: (j['pin'] as String?) ?? '',
+        specialty: (j['specialty'] as String?) ?? 'Pediatrics',
+        regNo: (j['reg_no'] as String?) ?? '',
+        phone: (j['phone'] as String?) ?? '',
+        avatarPath: (j['avatar_path'] as String?) ?? 'assets/images/avatar_doctor.png',
+        clinicId: j['clinic_id'] as String?,
+        signatureBase64: j['signature_base64'] as String?,
       );
 }
 
@@ -215,6 +277,38 @@ class DoctorPatient {
         parentPhone: parentPhone ?? this.parentPhone,
         lastVisit: lastVisit ?? this.lastVisit,
         status: status ?? this.status,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'age_display': ageDisplay,
+        'condition': condition,
+        'time': time,
+        'avatar_path': avatarPath,
+        'gender': gender,
+        'blood_group': bloodGroup,
+        'weight_kg': weightKg,
+        'parent_name': parentName,
+        'parent_phone': parentPhone,
+        'last_visit': lastVisit?.toIso8601String(),
+        'status': status,
+      };
+
+  factory DoctorPatient.fromJson(Map<String, dynamic> j) => DoctorPatient(
+        id: j['id'] as String,
+        name: (j['name'] as String?) ?? '',
+        ageDisplay: (j['age_display'] as String?) ?? '',
+        condition: (j['condition'] as String?) ?? '',
+        time: (j['time'] as String?) ?? '',
+        avatarPath: (j['avatar_path'] as String?) ?? 'assets/images/avatar_child.png',
+        gender: (j['gender'] as String?) ?? 'male',
+        bloodGroup: j['blood_group'] as String?,
+        weightKg: _num(j['weight_kg']),
+        parentName: j['parent_name'] as String?,
+        parentPhone: j['parent_phone'] as String?,
+        lastVisit: j['last_visit'] == null ? null : _ts(j['last_visit']),
+        status: (j['status'] as String?) ?? 'Scheduled',
       );
 }
 
@@ -314,6 +408,25 @@ class Child {
       pediatrician: j['pediatrician'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'parent_id': parentId,
+        'name': name,
+        'dob': dob.toIso8601String().split('T').first,
+        'gender': gender,
+        'blood_group': bloodGroup,
+        'allergies': allergies,
+        'profiles': (parentName != null || parentPhone != null)
+            ? {'full_name': parentName, 'phone': parentPhone}
+            : null,
+        'weight_kg': weightKg,
+        'height_cm': heightCm,
+        'birth_weight_kg': birthWeightKg,
+        'chronic_conditions': chronicConditions,
+        'emergency_contact': emergencyContact,
+        'pediatrician': pediatrician,
+      };
 }
 
 class ChildVaccine {
@@ -526,6 +639,24 @@ class Appointment {
       doctorAvatar: j['doctor_avatar'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'clinic_id': clinicId,
+        'child_id': childId,
+        'scheduled_at': scheduledAt.toUtc().toIso8601String(),
+        'status': status,
+        'token_no': tokenNo,
+        'reason': reason,
+        'symptoms': symptoms,
+        'children': (childName != null || childDob != null)
+            ? {'name': childName, 'dob': childDob?.toIso8601String().split('T').first}
+            : null,
+        'clinics': clinicName != null ? {'name': clinicName} : null,
+        'doctor_name': doctorName,
+        'specialty': specialty,
+        'doctor_avatar': doctorAvatar,
+      };
 }
 
 class QueueStatus {
@@ -613,6 +744,9 @@ class Prescription {
     this.clinicAddress,
     this.clinicPhone,
     this.doctorName,
+    this.doctorRegNo,
+    this.clinicHeaderImageBase64,
+    this.doctorSignatureBase64,
   });
 
   final String id;
@@ -630,6 +764,9 @@ class Prescription {
   final String? clinicAddress;
   final String? clinicPhone;
   final String? doctorName;
+  final String? doctorRegNo;
+  final String? clinicHeaderImageBase64;
+  final String? doctorSignatureBase64;
 
   factory Prescription.fromJson(Map<String, dynamic> j) {
     final c = j['children'];
@@ -653,8 +790,33 @@ class Prescription {
       clinicAddress: cl is Map ? cl['address'] as String? : null,
       clinicPhone: cl is Map ? cl['phone'] as String? : null,
       doctorName: d is Map ? d['full_name'] as String? : null,
+      doctorRegNo: j['doctor_reg_no'] as String?,
+      clinicHeaderImageBase64: j['clinic_header_image_base64'] as String?,
+      doctorSignatureBase64: j['doctor_signature_base64'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'child_id': childId,
+        'clinic_id': clinicId,
+        'weight_kg': weightKg,
+        'items': items.map((i) => i.toJson()).toList(),
+        'created_at': createdAt.toUtc().toIso8601String(),
+        'diagnosis': diagnosis,
+        'notes': notes,
+        'follow_up_date': followUpDate?.toIso8601String().split('T').first,
+        'children': (childName != null || childDob != null)
+            ? {'name': childName, 'dob': childDob?.toIso8601String().split('T').first}
+            : null,
+        'clinics': (clinicName != null || clinicAddress != null || clinicPhone != null)
+            ? {'name': clinicName, 'address': clinicAddress, 'phone': clinicPhone}
+            : null,
+        'doctor': doctorName != null ? {'full_name': doctorName} : null,
+        'doctor_reg_no': doctorRegNo,
+        'clinic_header_image_base64': clinicHeaderImageBase64,
+        'doctor_signature_base64': doctorSignatureBase64,
+      };
 }
 
 class DrugFormulary {
@@ -733,6 +895,15 @@ class MedicalRecord {
         filePath: j['file_path'] as String,
         createdAt: _ts(j['created_at']),
       );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'child_id': childId,
+        'title': title,
+        'category': category,
+        'file_path': filePath,
+        'created_at': createdAt.toUtc().toIso8601String(),
+      };
 }
 
 class ChatKey {

@@ -3,21 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/router.dart';
 import 'core/theme.dart';
+import 'providers.dart';
 
 class PediaCareApp extends ConsumerWidget {
   const PediaCareApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider);
+    final isDark = mode == ThemeMode.dark;
     return MaterialApp.router(
       title: 'PediaCare',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      darkTheme: buildDarkTheme(),
+      themeMode: mode,
+      scrollBehavior: const _SmoothScrollBehavior(),
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) {
         // Enforce authentic mobile viewport constraint across desktop/web
         return ColoredBox(
-          color: const Color(0xFFF1F5F9), // Soft neutral background for desktop framing
+          color: isDark ? const Color(0xFF060911) : const Color(0xFFF1F5F9),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
@@ -63,5 +69,14 @@ class ConfigErrorApp extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _SmoothScrollBehavior extends MaterialScrollBehavior {
+  const _SmoothScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics();
   }
 }

@@ -1,6 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/subscription_model.dart';
+import '../providers.dart';
+import 'haptics.dart';
 import 'theme.dart';
 import 'utils.dart';
 
@@ -15,7 +20,7 @@ class AppCard extends StatelessWidget {
     this.color = Colors.white,
     this.onTap,
     this.borderColor,
-    this.radius = 20,
+    this.radius = 6,
     this.shadow = true,
   });
 
@@ -29,18 +34,22 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    final effectiveBg = (color == Colors.white && isDark) ? AppColors.darkCard : color;
+    final effectiveBorder = borderColor ?? (isDark ? AppColors.darkLine : AppColors.line);
     final r = BorderRadius.circular(radius);
     return Material(
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
-          color: color,
+          color: effectiveBg,
           borderRadius: r,
-          border: Border.all(color: borderColor ?? AppColors.line),
+          border: Border.all(color: effectiveBorder),
           boxShadow: shadow
               ? [
                   BoxShadow(
-                    color: AppColors.navy.withValues(alpha: 0.05),
+                    color: (isDark ? Colors.black : AppColors.navy)
+                        .withValues(alpha: isDark ? 0.25 : 0.05),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),
@@ -49,7 +58,12 @@ class AppCard extends StatelessWidget {
         ),
         child: InkWell(
           borderRadius: r,
-          onTap: onTap,
+          onTap: onTap == null
+              ? null
+              : () {
+                  Haptics.light();
+                  onTap!();
+                },
           child: Padding(padding: padding, child: child),
         ),
       ),
@@ -78,7 +92,7 @@ class IconBadge extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: background ?? color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(size * 0.32),
+        borderRadius: BorderRadius.circular(size * 0.16),
       ),
       child: Icon(icon, color: color, size: size * 0.5),
     );
@@ -140,15 +154,27 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     final bg = switch (kind) {
       AppButtonKind.primary => AppColors.navy,
       AppButtonKind.accent => AppColors.orange,
-      AppButtonKind.outline => Colors.white,
+      AppButtonKind.outline => isDark ? AppColors.darkCard : Colors.white,
     };
-    final fg = kind == AppButtonKind.outline ? AppColors.navy : Colors.white;
+    final fg = kind == AppButtonKind.outline
+        ? (isDark ? AppColors.darkInk : AppColors.navy)
+        : Colors.white;
 
     return FilledButton(
-      onPressed: loading ? null : onPressed,
+      onPressed: loading || onPressed == null
+          ? null
+          : () {
+              if (kind == AppButtonKind.outline) {
+                Haptics.light();
+              } else {
+                Haptics.medium();
+              }
+              onPressed!();
+            },
       style: FilledButton.styleFrom(
         backgroundColor: bg,
         foregroundColor: fg,
@@ -157,9 +183,12 @@ class AppButton extends StatelessWidget {
         minimumSize: Size(expand ? double.infinity : 0, height),
         padding: const EdgeInsets.symmetric(horizontal: 20),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(6),
           side: kind == AppButtonKind.outline
-              ? const BorderSide(color: AppColors.line, width: 1.4)
+              ? BorderSide(
+                  color: isDark ? AppColors.darkLine : AppColors.line,
+                  width: 1.4,
+                )
               : BorderSide.none,
         ),
         textStyle: AppText.bodyBold.copyWith(fontSize: 15),
@@ -201,17 +230,20 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    final pillBg = isDark ? AppColors.darkSurface : tone.bg;
+    final pillFg = isDark ? AppColors.primaryLight : tone.fg;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(color: tone.bg, borderRadius: BorderRadius.circular(99)),
+      decoration: BoxDecoration(color: pillBg, borderRadius: BorderRadius.circular(99)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (icon != null) ...[Icon(icon, size: 13, color: tone.fg), const SizedBox(width: 4)],
+          if (icon != null) ...[Icon(icon, size: 13, color: pillFg), const SizedBox(width: 4)],
           Text(
             text,
             style: AppText.small.copyWith(
-                color: tone.fg, fontWeight: FontWeight.w700, fontSize: 11.5),
+                color: pillFg, fontWeight: FontWeight.w700, fontSize: 11.5),
           ),
         ],
       ),
@@ -231,11 +263,19 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 10),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: AppText.h2)),
+          Expanded(
+            child: Text(
+              title,
+              style: AppText.h2.copyWith(
+                color: isDark ? AppColors.darkInk : AppColors.ink,
+              ),
+            ),
+          ),
           if (action != null)
             TextButton(
               onPressed: onAction,
@@ -261,7 +301,7 @@ class BrandHeader extends StatelessWidget {
       width: double.infinity,
       decoration: const BoxDecoration(
         color: AppColors.navy,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(6)),
       ),
       padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 14, 20, 24),
       child: child,
@@ -298,7 +338,7 @@ class EmptyState extends StatelessWidget {
               height: 72,
               decoration: BoxDecoration(
                 color: AppColors.orangeSoft,
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: AppColors.line),
               ),
               child: Icon(icon, color: AppColors.orange, size: 34),
@@ -376,13 +416,29 @@ class InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(width: 110, child: Text(label, style: AppText.muted)),
-          Expanded(child: Text(value, style: AppText.bodyBold)),
+          SizedBox(
+            width: 110,
+            child: Text(
+              label,
+              style: AppText.muted.copyWith(
+                color: isDark ? AppColors.darkMuted : AppColors.muted,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: AppText.bodyBold.copyWith(
+                color: isDark ? AppColors.darkInk : AppColors.ink,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -393,6 +449,7 @@ class InfoRow extends StatelessWidget {
 // Feedback + sheets
 // ---------------------------------------------------------------------------
 void showToast(BuildContext context, String message, {bool error = false}) {
+  if (error) Haptics.medium();
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(
@@ -402,13 +459,14 @@ void showToast(BuildContext context, String message, {bool error = false}) {
 }
 
 Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
+  final isDark = AppColors.isDark(context);
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: Colors.white,
+    backgroundColor: isDark ? AppColors.darkCard : Colors.white,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
     ),
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
@@ -442,17 +500,31 @@ Future<bool> confirmDialog(
   String confirmLabel = 'Confirm',
   bool destructive = false,
 }) async {
+  final isDark = AppColors.isDark(context);
   final res = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      backgroundColor: isDark ? AppColors.darkCard : Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       title: Text(title, style: AppText.h2),
       content: Text(message, style: AppText.body),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
         TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
+          onPressed: () {
+            Haptics.light();
+            Navigator.pop(ctx, false);
+          },
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () {
+            if (destructive) {
+              Haptics.heavy();
+            } else {
+              Haptics.medium();
+            }
+            Navigator.pop(ctx, true);
+          },
           child: Text(confirmLabel,
               style: TextStyle(color: destructive ? AppColors.danger : AppColors.orange)),
         ),
@@ -500,6 +572,7 @@ class ChoiceGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -508,16 +581,25 @@ class ChoiceGroup<T> extends StatelessWidget {
           ChoiceChip(
             label: Text(labelOf(o)),
             selected: o == selected,
-            onSelected: (_) => onChanged(o),
+            onSelected: (_) {
+              Haptics.selection();
+              onChanged(o);
+            },
             showCheckmark: false,
             selectedColor: AppColors.navy,
-            backgroundColor: Colors.white,
-            side: BorderSide(color: o == selected ? AppColors.navy : AppColors.line),
+            backgroundColor: isDark ? AppColors.darkCard : Colors.white,
+            side: BorderSide(
+              color: o == selected
+                  ? AppColors.navy
+                  : (isDark ? AppColors.darkLine : AppColors.line),
+            ),
             labelStyle: AppText.bodyBold.copyWith(
-              color: o == selected ? Colors.white : AppColors.ink,
+              color: o == selected
+                  ? Colors.white
+                  : (isDark ? AppColors.darkInk : AppColors.ink),
               fontSize: 13,
             ),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
           ),
       ],
     );
@@ -525,8 +607,101 @@ class ChoiceGroup<T> extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// Brand
+// Brand (High-Fidelity Logo & Modern Pediatric Wordmark)
 // ---------------------------------------------------------------------------
+class PediaCareWordmark extends ConsumerWidget {
+  const PediaCareWordmark({
+    super.key,
+    this.fontSize = 20,
+    this.light = false,
+    this.subtitle,
+    this.previewTier,
+  });
+
+  final double fontSize;
+  final bool light;
+  final String? subtitle;
+  final SubscriptionTier? previewTier;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = AppColors.isDark(context);
+    final sub = ref.watch(subscriptionProvider);
+    final tier = previewTier ?? sub.tier;
+    final firstColor = light
+        ? Colors.white
+        : (isDark ? AppColors.darkInk : AppColors.ink);
+    final secondColor = light
+        ? const Color(0xFF7DF9E5)
+        : (tier == SubscriptionTier.basic
+            ? const Color(0xFF0D9488)
+            : tier.accentColor);
+    final tierText = (previewTier == null && sub.isBasicFreeTrialActive)
+        ? 'FREE TRIAL'
+        : tier.badgeLabel;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              RichText(
+                text: TextSpan(
+                  style: AppText.brandWordmark.copyWith(fontSize: fontSize),
+                  children: [
+                    TextSpan(text: 'Pedia', style: TextStyle(color: firstColor)),
+                    TextSpan(
+                        text: 'care', style: TextStyle(color: secondColor)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 6),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutCubic,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: tier.gradientColors),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                child: Text(
+                  tierText,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: (fontSize * 0.42).clamp(8.5, 10.5),
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.5,
+                    height: 1.1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: 1),
+          Text(
+            subtitle!,
+            style: AppText.label.copyWith(
+              fontSize: (fontSize * 0.45).clamp(8.5, 11.0),
+              letterSpacing: 1.1,
+              color: light
+                  ? Colors.white.withValues(alpha: 0.78)
+                  : AppColors.muted,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class BrandMark extends StatelessWidget {
   const BrandMark({
     super.key,
@@ -534,57 +709,170 @@ class BrandMark extends StatelessWidget {
     this.showName = true,
     this.light = false,
     this.horizontal = true,
+    this.subtitle,
+    this.previewTier,
   });
 
   final double size;
   final bool showName;
   final bool light;
   final bool horizontal;
+  final String? subtitle;
+  final SubscriptionTier? previewTier;
 
   @override
   Widget build(BuildContext context) {
-    if (!showName) {
-      return Image.asset(
-        'assets/images/logo_icon.png',
-        height: size,
-        fit: BoxFit.contain,
-      );
-    }
+    final icon = PediaCareTwinLogo(
+      size: size,
+      withBadge: light,
+      previewTier: previewTier,
+    );
+
+    if (!showName) return icon;
+
     if (horizontal) {
-      return Image.asset(
-        'assets/images/logo_horizontal.png',
-        height: size,
-        fit: BoxFit.contain,
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          icon,
+          SizedBox(width: size * 0.24),
+          Flexible(
+            child: PediaCareWordmark(
+              fontSize: (size * 0.52).clamp(16.0, 24.0),
+              light: light,
+              subtitle: subtitle,
+              previewTier: previewTier,
+            ),
+          ),
+        ],
       );
     }
-    return Image.asset(
-      'assets/images/logo.png',
-      height: size,
-      fit: BoxFit.contain,
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        icon,
+        SizedBox(height: size * 0.16),
+        PediaCareWordmark(
+          fontSize: (size * 0.48).clamp(17.0, 26.0),
+          light: light,
+          subtitle: subtitle,
+          previewTier: previewTier,
+        ),
+      ],
     );
   }
 }
 
-/// The official two smiling child faces icon for PediaCare
-class PediaCareTwinLogo extends StatelessWidget {
-  const PediaCareTwinLogo({super.key, this.size = 54});
+/// Full uploaded PediaCare logo (heart-stethoscope emblem + wordmark + Plus/Pro badge)
+/// that dynamically updates with the active [SubscriptionTier].
+class PediaCareFullLogo extends ConsumerWidget {
+  const PediaCareFullLogo({
+    super.key,
+    this.height = 110,
+    this.width,
+    this.previewTier,
+  });
 
-  final double size;
+  final double height;
+  final double? width;
+  final SubscriptionTier? previewTier;
 
   @override
-  Widget build(BuildContext context) {
-    return Image.asset(
-      'assets/images/logo_icon.png',
-      height: size,
-      fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => SizedBox(
-        width: size * 1.8,
-        height: size,
-        child: CustomPaint(
-          size: Size(size * 1.8, size),
-          painter: _TwinFacesPainter(),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tier = previewTier ?? ref.watch(subscriptionProvider).tier;
+    final asset = switch (tier) {
+      SubscriptionTier.basic => 'assets/images/logo_basic.png',
+      SubscriptionTier.plus => 'assets/images/logo_plus.png',
+      SubscriptionTier.pro => 'assets/images/logo_pro.png',
+    };
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      switchInCurve: Curves.easeOutCubic,
+      child: Image.asset(
+        asset,
+        key: ValueKey(asset),
+        height: height,
+        width: width,
+        filterQuality: FilterQuality.high,
+        isAntiAlias: true,
+        fit: BoxFit.contain,
+      ),
+    );
+  }
+}
+
+/// The official high-fidelity heart-stethoscope twin faces icon for PediaCare,
+/// dynamically reflecting Basic, Plus, and Pro subscription tiers.
+class PediaCareTwinLogo extends ConsumerWidget {
+  const PediaCareTwinLogo({
+    super.key,
+    this.size = 54,
+    this.withBadge = false,
+    this.badgeColor,
+    this.previewTier,
+  });
+
+  final double size;
+  final bool withBadge;
+  final Color? badgeColor;
+  final SubscriptionTier? previewTier;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tier = previewTier ?? ref.watch(subscriptionProvider).tier;
+    final asset = switch (tier) {
+      SubscriptionTier.basic => 'assets/images/logo_icon_basic.png',
+      SubscriptionTier.plus => 'assets/images/logo_icon_plus.png',
+      SubscriptionTier.pro => 'assets/images/logo_icon_pro.png',
+    };
+    final img = AnimatedSwitcher(
+      duration: const Duration(milliseconds: 240),
+      child: Image.asset(
+        asset,
+        key: ValueKey(asset),
+        height: withBadge ? size * 0.78 : size,
+        filterQuality: FilterQuality.high,
+        isAntiAlias: true,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => SizedBox(
+          width: (withBadge ? size * 0.72 : size) * 1.4,
+          height: withBadge ? size * 0.72 : size,
+          child: CustomPaint(
+            size: Size((withBadge ? size * 0.72 : size) * 1.4,
+                withBadge ? size * 0.72 : size),
+            painter: _TwinFacesPainter(),
+          ),
         ),
       ),
+    );
+
+    if (!withBadge) return img;
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.10),
+      decoration: BoxDecoration(
+        color: badgeColor ?? Colors.white,
+        borderRadius: BorderRadius.circular(size * 0.22),
+        border: tier == SubscriptionTier.basic
+            ? null
+            : Border.all(color: tier.accentColor, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: (tier == SubscriptionTier.basic
+                    ? AppColors.primary
+                    : tier.accentColor)
+                .withValues(alpha: 0.24),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(child: img),
     );
   }
 }
@@ -725,16 +1013,20 @@ class TimeTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(6),
       onTap: () async {
+        Haptics.light();
         final t = await showTimePicker(context: context, initialTime: value);
-        if (t != null) onChanged(t);
+        if (t != null) {
+          Haptics.selection();
+          onChanged(t);
+        }
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: AppColors.line),
         ),
         child: Column(
@@ -748,4 +1040,270 @@ class TimeTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Live password strength meter with 4-bar indicator and checklist chips.
+class PasswordStrengthMeter extends StatelessWidget {
+  const PasswordStrengthMeter({super.key, required this.password});
+
+  final String password;
+
+  @override
+  Widget build(BuildContext context) {
+    if (password.isEmpty) return const SizedBox.shrink();
+    final isDark = AppColors.isDark(context);
+    final hasLen = password.length >= 8;
+    final hasCase =
+        RegExp(r'[A-Z]').hasMatch(password) && RegExp(r'[a-z]').hasMatch(password);
+    final hasNum = RegExp(r'[0-9]').hasMatch(password);
+    final hasSym =
+        RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=/\\\[\]]').hasMatch(password);
+    final score = passwordStrengthScore(password);
+
+    final (label, color) = switch (score) {
+      <= 1 => ('Weak', AppColors.danger),
+      2 => ('Fair', AppColors.warning),
+      3 => ('Good', const Color(0xFF0284C7)),
+      _ => ('Strong', AppColors.mint),
+    };
+
+    Widget reqChip(String text, bool met) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+        decoration: BoxDecoration(
+          color: (met ? AppColors.mint : (isDark ? AppColors.darkLine : AppColors.line))
+              .withValues(alpha: met ? 0.16 : 0.45),
+          borderRadius: BorderRadius.circular(4),
+        ),
+        child: Text(
+          met ? '✓ $text' : text,
+          style: TextStyle(
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            color: met
+                ? AppColors.mint
+                : (isDark ? AppColors.darkMuted : AppColors.muted),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              for (var i = 1; i <= 4; i++)
+                Expanded(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    height: 4,
+                    margin: EdgeInsets.only(right: i == 4 ? 8 : 4),
+                    decoration: BoxDecoration(
+                      color: score >= i
+                          ? color
+                          : (isDark ? AppColors.darkLine : AppColors.line),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+            Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              reqChip('8+ chars', hasLen),
+              reqChip('A-z', hasCase),
+              reqChip('0-9', hasNum),
+              reqChip('!@#', hasSym),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Triggers a non-blocking, celebratory confetti burst overlay on screen.
+void showConfettiOverlay(
+  BuildContext context, {
+  Duration duration = const Duration(milliseconds: 2200),
+}) {
+  final overlay = Overlay.maybeOf(context);
+  if (overlay == null) return;
+  late OverlayEntry entry;
+  entry = OverlayEntry(
+    builder: (_) => _ConfettiOverlayWidget(
+      duration: duration,
+      onDone: () {
+        if (entry.mounted) entry.remove();
+      },
+    ),
+  );
+  overlay.insert(entry);
+}
+
+class _ConfettiOverlayWidget extends StatefulWidget {
+  const _ConfettiOverlayWidget({
+    required this.duration,
+    required this.onDone,
+  });
+
+  final Duration duration;
+  final VoidCallback onDone;
+
+  @override
+  State<_ConfettiOverlayWidget> createState() => _ConfettiOverlayWidgetState();
+}
+
+class _ConfettiOverlayWidgetState extends State<_ConfettiOverlayWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final List<_ConfettiParticle> _particles;
+
+  @override
+  void initState() {
+    super.initState();
+    final rng = math.Random();
+    const palette = [
+      Color(0xFF4F46E5),
+      Color(0xFF0D9488),
+      Color(0xFFF59E0B),
+      Color(0xFFEC4899),
+      Color(0xFF38BDF8),
+      Color(0xFF10B981),
+    ];
+    _particles = List.generate(48, (i) {
+      final angle = -math.pi / 2 + (rng.nextDouble() - 0.5) * 1.9;
+      final speed = 260 + rng.nextDouble() * 340;
+      return _ConfettiParticle(
+        startX: 0.5 + (rng.nextDouble() - 0.5) * 0.25,
+        startY: 0.26 + (rng.nextDouble() - 0.5) * 0.08,
+        vx: math.cos(angle) * speed,
+        vy: math.sin(angle) * speed,
+        size: 6 + rng.nextDouble() * 6,
+        spinSpeed: (rng.nextDouble() - 0.5) * 14,
+        color: palette[i % palette.length],
+        isCircle: i % 4 == 0,
+      );
+    });
+
+    _ctrl = AnimationController(vsync: this, duration: widget.duration)
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed) {
+          widget.onDone();
+        }
+      })
+      ..forward();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: RepaintBoundary(
+        child: AnimatedBuilder(
+          animation: _ctrl,
+          builder: (context, _) => CustomPaint(
+            size: MediaQuery.of(context).size,
+            painter: _ConfettiPainter(
+              progress: _ctrl.value,
+              particles: _particles,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ConfettiParticle {
+  const _ConfettiParticle({
+    required this.startX,
+    required this.startY,
+    required this.vx,
+    required this.vy,
+    required this.size,
+    required this.spinSpeed,
+    required this.color,
+    required this.isCircle,
+  });
+
+  final double startX;
+  final double startY;
+  final double vx;
+  final double vy;
+  final double size;
+  final double spinSpeed;
+  final Color color;
+  final bool isCircle;
+}
+
+class _ConfettiPainter extends CustomPainter {
+  const _ConfettiPainter({
+    required this.progress,
+    required this.particles,
+  });
+
+  final double progress;
+  final List<_ConfettiParticle> particles;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final t = progress * 2.2;
+    const gravity = 460.0;
+    final fade = progress > 0.72
+        ? (1.0 - (progress - 0.72) / 0.28).clamp(0.0, 1.0)
+        : 1.0;
+
+    final paint = Paint();
+    for (final p in particles) {
+      final x = size.width * p.startX + p.vx * t;
+      final y = size.height * p.startY + p.vy * t + 0.5 * gravity * t * t;
+      if (y > size.height + 20) continue;
+
+      paint.color = p.color.withValues(alpha: fade);
+      canvas.save();
+      canvas.translate(x, y);
+      canvas.rotate(p.spinSpeed * t);
+      if (p.isCircle) {
+        canvas.drawCircle(Offset.zero, p.size * 0.45, paint);
+      } else {
+        final flutter = math.cos(p.spinSpeed * t * 1.4).abs().clamp(0.25, 1.0);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: p.size,
+              height: p.size * 0.55 * flutter,
+            ),
+            const Radius.circular(1.5),
+          ),
+          paint,
+        );
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
@@ -27,7 +28,7 @@ class ChildChips extends ConsumerWidget {
       final bg = active
           ? AppColors.orange
           : (dark ? AppColors.navyLight : Colors.white);
-      final fg = active || dark ? Colors.white : AppColors.ink;
+      final fg = active || dark ? Colors.white : Theme.of(context).colorScheme.onSurface;
       return Padding(
         padding: const EdgeInsets.only(right: 8),
         child: Material(
@@ -74,14 +75,19 @@ class ChildChips extends ConsumerWidget {
             pill(
               label: '${c.name.split(' ').first} · ${c.age}',
               active: c.id == selected?.id,
-              onTap: () =>
-                  ref.read(selectedChildIdProvider.notifier).state = c.id,
+              onTap: () {
+                Haptics.selection();
+                ref.read(selectedChildIdProvider.notifier).state = c.id;
+              },
             ),
           pill(
             label: 'Add child',
             icon: Icons.add_rounded,
             active: false,
-            onTap: () => context.push('/parent/add-child'),
+            onTap: () {
+              Haptics.light();
+              context.push('/parent/child/add');
+            },
           ),
         ],
       ),

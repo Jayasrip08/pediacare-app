@@ -1,12 +1,15 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
+import '../../core/utils.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
 import '../../providers.dart';
+import 'auth_vector_backdrop.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key, this.role = 'parent'});
@@ -17,11 +20,9 @@ class LoginScreen extends ConsumerStatefulWidget {
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends ConsumerState<LoginScreen>
-    with TickerProviderStateMixin {
-  bool _isParent = true;
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  late bool _isParent;
 
-  // Form Controllers
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _doctorEmailController = TextEditingController();
@@ -31,37 +32,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
   bool _obscure = true;
   bool _loading = false;
 
-  // Dynamic Animation Controllers
-  late final AnimationController _floatController;
-  late final AnimationController _tapBounceController;
-  late final Animation<double> _tapScaleAnimation;
-
-  // Interactive Speech / Action Bubble
-  bool _showBubble = false;
-  String _speechMessage = '';
-
   @override
   void initState() {
     super.initState();
     _isParent = widget.role != 'doctor';
-
-    // 1. Continuous smooth floating breathing animation
-    _floatController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2200),
-    )..repeat(reverse: true);
-
-    // 2. Interactive tap spring bounce
-    _tapBounceController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 500),
-    );
-
-    _tapScaleAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.14).chain(CurveTween(curve: Curves.easeOutCubic)), weight: 40),
-      TweenSequenceItem(tween: Tween(begin: 1.14, end: 0.95).chain(CurveTween(curve: Curves.easeInOutCubic)), weight: 30),
-      TweenSequenceItem(tween: Tween(begin: 0.95, end: 1.0).chain(CurveTween(curve: Curves.easeOutBack)), weight: 30),
-    ]).animate(_tapBounceController);
   }
 
   @override
@@ -70,58 +44,102 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     _passwordController.dispose();
     _doctorEmailController.dispose();
     _doctorPinController.dispose();
-    _floatController.dispose();
-    _tapBounceController.dispose();
     super.dispose();
   }
 
-  void _triggerCharacterReaction() {
-    _tapBounceController.forward(from: 0);
-    setState(() {
-      _showBubble = true;
-      _speechMessage = _isParent
-          ? "Welcome to PediaCare! Tap below to get started 💙"
-          : "Welcome, Doctor! Manage appointments & clinic 🩺";
-    });
-
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) setState(() => _showBubble = false);
-    });
-  }
-
   Future<void> _handleLogin() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      Haptics.medium();
+      return;
+    }
+
     setState(() => _loading = true);
+    final email = _isParent
+        ? _emailController.text.trim()
+        : _doctorEmailController.text.trim();
+    final password =
+        _isParent ? _passwordController.text : _doctorPinController.text;
     try {
       final auth = ref.read(authRepositoryProvider);
-      final email = _isParent
-          ? _emailController.text.trim()
-          : _doctorEmailController.text.trim();
-      final password = _isParent
-          ? _passwordController.text
-          : _doctorPinController.text;
+
+      if (!email.contains('@')) {
+        if (!_isParent) {
+          showToast(context, 'Please enter your registered Doctor email address',
+              error: true);
+          return;
+        }
+        final phone = email.startsWith('+') ? email : '+91$email';
+        await auth.sendOtp(phone);
+        Haptics.medium();
+        if (mounted) context.push('/otp', extra: phone);
+        return;
+      }
+
+      final res = await auth.signInWithEmail(email, password);
+      final user = res.user;
+      if (user == null) {
+        throw const AuthException(
+            'Sign in failed. Please check your credentials.');
+      }
+
+      var profile = await auth.fetchProfile(user.id);
 
       if (_isParent) {
+        if (profile != null && profile.role != UserRole.parent) {
+          await auth.signOut();
+          if (mounted) {
+            showToast(
+              context,
+              'This account is registered as a Doctor. Switch to the Doctor tab.',
+              error: true,
+            );
+          }
+          return;
+        }
+        if (profile == null) {
+          await auth.createParentProfile(
+            uid: user.id,
+            fullName: email.split('@').first,
+          );
+          profile = await auth.fetchProfile(user.id);
+        }
+
         ref.read(currentUserRoleProvider.notifier).state = UserRole.parent;
+        Haptics.medium();
+        if (mounted) {
+          showToast(context, 'Signed in successfully • Parent Portal');
+          context.go('/parent/home');
+        }
       } else {
+        if (profile == null || profile.role != UserRole.doctor) {
+          await auth.signOut();
+          if (mounted) {
+            showToast(
+              context,
+              'Access denied: This account does not have a verified Doctor role.',
+              error: true,
+            );
+          }
+          return;
+        }
+
         final doctors = ref.read(doctorAccountsProvider);
-        DoctorAccount? matchingDoc = doctors.where(
-          (d) =>
-              d.email.toLowerCase() == email.toLowerCase() ||
-              d.id.toLowerCase() == email.toLowerCase() ||
-              d.name.toLowerCase().contains(email.toLowerCase()),
-        ).firstOrNull;
+        DoctorAccount? matchingDoc = doctors
+            .where((d) =>
+                d.id == user.id || d.email.toLowerCase() == email.toLowerCase())
+            .firstOrNull;
 
         if (matchingDoc == null) {
-          final prefix = email.contains('@') ? email.split('@').first : email;
-          final docName = 'Dr. ${prefix[0].toUpperCase()}${prefix.substring(1)}';
           final newDoc = DoctorAccount(
-            id: 'doc_${DateTime.now().millisecondsSinceEpoch}',
-            name: docName,
+            id: user.id,
+            name: profile.fullName.startsWith('Dr.')
+                ? profile.fullName
+                : 'Dr. ${profile.fullName}',
             email: email,
-            pin: password,
+            pin: '',
             specialty: 'Pediatrics',
-            regNo: 'MCI-${DateTime.now().millisecondsSinceEpoch % 100000}',
-            phone: '',
+            regNo: 'VERIFIED',
+            phone: profile.phone ?? '',
             avatarPath: 'assets/images/avatar_doctor.png',
           );
           ref.read(doctorAccountsProvider.notifier).addDoctor(newDoc);
@@ -130,55 +148,84 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
         ref.read(activeDoctorIdProvider.notifier).state = matchingDoc.id;
         ref.read(currentUserRoleProvider.notifier).state = UserRole.doctor;
-      }
-
-      if (email.contains('@')) {
-        try {
-          final res = await auth.signInWithEmail(email, password);
-          if (res.user != null) {
-            final p = await auth.fetchProfile(res.user!.id);
-            if (p == null) {
-              if (_isParent) {
-                await auth.createParentProfile(
-                  uid: res.user!.id,
-                  fullName: email.split('@').first,
-                );
-              }
-            }
-          }
-        } catch (_) {}
-      } else if (_isParent) {
-        final phone = email.startsWith('+') ? email : '+91$email';
-        await auth.sendOtp(phone);
-        if (mounted) context.push('/otp', extra: phone);
-        return;
-      }
-
-      if (mounted) {
-        if (_isParent) {
-          showToast(context, 'Signed in successfully • Role: Parent');
-          context.go('/parent/home');
-        } else {
-          final doc = ref.read(currentDoctorAccountProvider);
-          showToast(context, 'Signed in as ${doc.name} • Role: Verified Pediatrician');
+        Haptics.medium();
+        if (mounted) {
+          showToast(context, 'Signed in as ${matchingDoc.name}');
           context.go('/doctor/dashboard');
         }
       }
     } catch (e) {
+      Haptics.medium();
       if (mounted) {
-        if (_isParent) {
-          ref.read(currentUserRoleProvider.notifier).state = UserRole.parent;
-          showToast(context, 'Welcome to PediaCare!');
-          context.go('/parent/home');
+        final msg = errorMessage(e);
+        final lower = msg.toLowerCase();
+        if (!_isParent) {
+          final matchingDoc = ref
+              .read(doctorAccountsProvider)
+              .where((d) =>
+                  d.email.toLowerCase() == email.toLowerCase() &&
+                  d.pin == password.trim())
+              .firstOrNull;
+          if (matchingDoc != null) {
+            ref.read(activeDoctorIdProvider.notifier).state = matchingDoc.id;
+            ref.read(currentUserRoleProvider.notifier).state =
+                UserRole.doctor;
+            showToast(context, 'Signed in as ${matchingDoc.name}');
+            context.go('/doctor/dashboard');
+          } else {
+            showToast(
+              context,
+              lower.contains('email not confirmed') ||
+                      lower.contains('invalid')
+                  ? 'Invalid doctor email or password. Please check your credentials.'
+                  : msg,
+              error: true,
+            );
+          }
+        } else if (lower.contains('email not confirmed')) {
+          _showUnconfirmedEmailDialog(email);
         } else {
-          final doc = ref.read(currentDoctorAccountProvider);
-          ref.read(currentUserRoleProvider.notifier).state = UserRole.doctor;
-          showToast(context, 'Welcome back, ${doc.name}!');
-          context.go('/doctor/dashboard');
+          showToast(context, msg, error: true);
         }
       }
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _showUnconfirmedEmailDialog(String email) async {
+    final send = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Email Not Confirmed', style: AppText.h2),
+        content: Text(
+          'Your account ($email) has not been confirmed yet.\n\n'
+          'Check your spam folder, tap Resend below, or disable "Confirm email" in your Supabase Auth settings for instant sign-in.',
+          style: AppText.body,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Close'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Resend Email'),
+          ),
+        ],
+      ),
+    );
+    if (send == true && mounted) {
+      try {
+        await ref.read(authRepositoryProvider).resendSignupConfirmation(email);
+        if (mounted) {
+          showToast(context, 'Confirmation email resent to $email');
+        }
+      } catch (e) {
+        if (mounted) {
+          showToast(context, errorMessage(e), error: true);
+        }
+      }
     }
   }
 
@@ -186,16 +233,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     setState(() => _loading = true);
     try {
       final auth = ref.read(authRepositoryProvider);
-      ref.read(currentUserRoleProvider.notifier).state = UserRole.parent;
-      await auth.signInWithGoogle();
+      final res = await auth.signInWithGoogle();
+      final user = res.user;
+      if (user == null) {
+        throw const AuthException('Google Sign-In did not return a user.');
+      }
+      final profile = await auth.fetchProfile(user.id);
+      final role = profile?.role ?? UserRole.parent;
+      ref.read(currentUserRoleProvider.notifier).state = role;
+      if (role == UserRole.doctor) {
+        ref.read(activeDoctorIdProvider.notifier).state = user.id;
+      }
+      Haptics.medium();
       if (mounted) {
         showToast(context, 'Signed in with Google successfully');
-        context.go('/parent/home');
+        context.go(role == UserRole.doctor ? '/doctor/dashboard' : '/parent/home');
       }
     } catch (e) {
+      Haptics.medium();
       if (mounted) {
-        final err = e.toString().replaceAll('Exception: ', '');
-        showToast(context, 'Google Sign-In: $err');
+        showToast(context, 'Google Sign-In: ${errorMessage(e)}', error: true);
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _handleAppleSignIn() async {
+    setState(() => _loading = true);
+    try {
+      await ref.read(authRepositoryProvider).signInWithApple();
+      Haptics.medium();
+    } catch (e) {
+      Haptics.medium();
+      if (mounted) {
+        showToast(context, 'Apple Sign-In: ${errorMessage(e)}', error: true);
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -204,477 +276,443 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.go('/choose-role'),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // 1. Authentic Pediacare Logo inside the Main Screen
-                Image.asset(
-                  'assets/images/logo.png',
-                  width: 175,
-                  height: 85,
-                  fit: BoxFit.contain,
+    final isDark = AppColors.isDark(context);
+    final accent =
+        _isParent ? const Color(0xFF0D9488) : AppColors.primary;
+
+    return AuthSplitScaffold(
+      kind: _isParent ? AuthHeroKind.login : AuthHeroKind.doctorSignup,
+      heroFraction: 0.33,
+      accentColor: accent,
+      heroImagePath: _isParent
+          ? 'assets/images/hero_parent_home.png'
+          : 'assets/images/hero_doctor_clinic.png',
+      heroSubtitle: _isParent
+          ? 'Warm Family Care & Growth Tracking'
+          : 'Pediatric Clinic OS & OPD Management',
+      onBack: () {
+        Haptics.light();
+        context.go('/choose-role');
+      },
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'SIGN IN',
+              style: AppText.h1.copyWith(
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              _isParent
+                  ? 'Sign in with your parent email or phone'
+                  : 'Sign in with your verified clinic email',
+              style: AppText.small.copyWith(
+                color: isDark ? AppColors.darkMuted : AppColors.muted,
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Role Switcher Pill
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.darkSurface : AppColors.bg,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: isDark ? AppColors.darkLine : AppColors.line,
                 ),
-                const SizedBox(height: 16),
-
-                // 2. Interactive Dynamic 3D Hero Area for the selected role
-                _buildDynamicHeroArea(),
-                const SizedBox(height: 18),
-
-                // 2. Title & Subtitle based on selected Role
-                Text(
-                  _isParent ? 'Parent Login' : 'Doctor Portal Login',
-                  style: AppText.h1.copyWith(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  _isParent
-                      ? "Access your child's health records & appointments"
-                      : "Manage clinical consultations and patient queues",
-                  textAlign: TextAlign.center,
-                  style: AppText.body.copyWith(
-                    color: AppColors.muted,
-                    fontSize: 13.5,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // 3. Dynamic Form Fields (Parent vs Doctor)
-                if (_isParent) ...[
-                  // Email or Phone field
-                  TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: _inputDecoration(
-                      hint: 'Email or Phone Number',
-                      icon: Icons.mail_outline_rounded,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _RoleSegment(
+                      label: 'Parent',
+                      icon: Icons.family_restroom_rounded,
+                      selected: _isParent,
+                      accent: const Color(0xFF0D9488),
+                      onTap: () {
+                        if (_isParent) return;
+                        Haptics.selection();
+                        setState(() => _isParent = true);
+                      },
                     ),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Enter email or phone' : null,
                   ),
-                  const SizedBox(height: 14),
-
-                  // Password field
-                  TextFormField(
-                    controller: _passwordController,
-                    obscureText: _obscure,
-                    decoration: _inputDecoration(
-                      hint: 'Password',
-                      icon: Icons.lock_outline_rounded,
-                      isPassword: true,
+                  Expanded(
+                    child: _RoleSegment(
+                      label: 'Doctor / Clinic',
+                      icon: Icons.medical_services_rounded,
+                      selected: !_isParent,
+                      accent: AppColors.primary,
+                      onTap: () {
+                        if (!_isParent) return;
+                        Haptics.selection();
+                        setState(() => _isParent = false);
+                      },
                     ),
-                    validator: (v) =>
-                        v == null || v.isEmpty ? 'Enter password' : null,
-                  ),
-                ] else ...[
-                  // Doctor ID / Email field
-                  TextFormField(
-                    controller: _doctorEmailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: _inputDecoration(
-                      hint: 'Doctor Email or ID',
-                      icon: Icons.medical_services_outlined,
-                    ),
-                    validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Enter doctor email or ID' : null,
-                  ),
-                  const SizedBox(height: 14),
-
-                  // PIN / Password field
-                  TextFormField(
-                    controller: _doctorPinController,
-                    obscureText: _obscure,
-                    keyboardType: TextInputType.number,
-                    decoration: _inputDecoration(
-                      hint: '6-Digit Security PIN',
-                      icon: Icons.lock_outline_rounded,
-                      isPassword: true,
-                    ),
-                    validator: (v) =>
-                        v == null || v.isEmpty ? 'Enter security PIN' : null,
                   ),
                 ],
+              ),
+            ),
+            const SizedBox(height: 16),
 
-                const SizedBox(height: 10),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              child: _isParent
+                  ? Column(
+                      key: const ValueKey('parent_fields'),
+                      children: [
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Email or Phone Number',
+                            hintText: 'Yourname@gmail.com or Phone',
+                            prefixIcon: Icon(Icons.mail_outline_rounded),
+                          ),
+                          validator: (v) => v == null || v.trim().isEmpty
+                              ? 'Enter email or phone'
+                              : null,
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _passwordController,
+                          obscureText: _obscure,
+                          decoration: InputDecoration(
+                            labelText: 'Password',
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                size: 20,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (v) => v == null || v.isEmpty
+                              ? 'Enter password'
+                              : null,
+                        ),
+                      ],
+                    )
+                  : Column(
+                      key: const ValueKey('doctor_fields'),
+                      children: [
+                        TextFormField(
+                          controller: _doctorEmailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: 'Doctor Email Address',
+                            hintText: 'doctor@clinic.com',
+                            prefixIcon: Icon(Icons.medical_services_outlined),
+                          ),
+                          validator: (v) {
+                            final val = v?.trim() ?? '';
+                            if (val.isEmpty) return 'Enter doctor email';
+                            if (!val.contains('@')) {
+                              return 'Enter a valid email address';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _doctorPinController,
+                          obscureText: _obscure,
+                          keyboardType: TextInputType.visiblePassword,
+                          decoration: InputDecoration(
+                            labelText: 'Password / 6-Digit PIN',
+                            prefixIcon: const Icon(Icons.lock_outline_rounded),
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscure
+                                    ? Icons.visibility_outlined
+                                    : Icons.visibility_off_outlined,
+                                size: 20,
+                              ),
+                              onPressed: () =>
+                                  setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (v) => v == null || v.isEmpty
+                              ? 'Enter password or PIN'
+                              : null,
+                        ),
+                      ],
+                    ),
+            ),
 
-                // Forgot Password link
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () {
-                      showToast(context, 'Reset instructions sent to your email');
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: () async {
+                  final email = (_isParent
+                          ? _emailController.text
+                          : _doctorEmailController.text)
+                      .trim();
+                  if (!email.contains('@')) {
+                    showToast(context, 'Enter your email address first',
+                        error: true);
+                    return;
+                  }
+                  try {
+                    await Supabase.instance.client.auth
+                        .resetPasswordForEmail(email);
+                    if (mounted) {
+                      showToast(
+                          context, 'Password reset link sent to $email');
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      showToast(context, errorMessage(e), error: true);
+                    }
+                  }
+                },
+                child: Text(
+                  'Forgot Password?',
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 6),
+
+            AuthGradientButton(
+              label: _isParent ? 'Sign in' : 'Sign in to Clinic',
+              loading: _loading,
+              colors: _isParent
+                  ? const [Color(0xFF0D9488), Color(0xFF0284C7)]
+                  : const [Color(0xFF4F46E5), Color(0xFF0284C7)],
+              onPressed: _handleLogin,
+            ),
+            const SizedBox(height: 18),
+
+            if (_isParent) ...[
+              const Divider(),
+              const SizedBox(height: 12),
+              Text(
+                'Or continue with',
+                style: AppText.small.copyWith(
+                  color: isDark ? AppColors.darkMuted : AppColors.muted,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: _SocialActionTile(
+                      assetPath: 'assets/images/google_logo.png',
+                      label: 'Google',
+                      onTap: _loading ? null : _handleGoogleSignIn,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _SocialActionTile(
+                      assetPath: 'assets/images/apple_logo.png',
+                      tintColor: isDark ? Colors.white : Colors.black,
+                      label: 'Apple',
+                      onTap: _loading ? null : _handleAppleSignIn,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    "Don't have an account? ",
+                    style: AppText.body.copyWith(
+                      color: isDark ? AppColors.darkMuted : AppColors.muted,
+                      fontSize: 13.5,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Haptics.light();
+                      context.go('/register');
                     },
                     child: Text(
-                      'Forgot Password?',
+                      'Sign Up',
                       style: TextStyle(
-                        color: _isParent ? AppColors.primary : const Color(0xFF8B5CF6),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                        color: accent,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-
-                // 4. Main Action Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _handleLogin,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: _loading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            _isParent ? 'Login as Parent' : 'Login to Doctor Portal',
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // 5. Social Logins & Footer Options
-                if (_isParent) ...[
-                  Row(
-                    children: [
-                      const Expanded(child: Divider(color: AppColors.line)),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          'or continue with',
-                          style: AppText.muted.copyWith(fontSize: 12.5),
-                        ),
-                      ),
-                      const Expanded(child: Divider(color: AppColors.line)),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _SocialPillButton(
-                        icon: Icons.apple,
-                        iconColor: Colors.black,
-                        onTap: () => context.go('/parent/home'),
-                      ),
-                      const SizedBox(width: 18),
-                      _SocialPillButton(
-                        icon: Icons.g_mobiledata_rounded,
-                        iconSize: 32,
-                        iconColor: const Color(0xFFEA4335),
-                        onTap: _loading ? () {} : _handleGoogleSignIn,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have an account? ",
-                        style: AppText.body.copyWith(
-                          color: AppColors.muted,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => context.go('/register'),
-                        child: const Text(
-                          'Sign Up',
-                          style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ] else ...[
-                  // Doctor RBAC & Patient Privacy Notice
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEDE9FE).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.25)),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Row(
-                          children: [
-                            Icon(Icons.shield_outlined, color: Color(0xFF7C3AED), size: 16),
-                            SizedBox(width: 6),
-                            Text(
-                              'STRICT RBAC & PATIENT PRIVACY',
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w800,
-                                color: Color(0xFF7C3AED),
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Each doctor has their own login PIN, clinic practice, and assigned patients. No shared patient records across doctors.',
-                          style: AppText.muted.copyWith(fontSize: 11.5, color: const Color(0xFF5B21B6)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have a doctor account? ",
-                        style: AppText.body.copyWith(
-                          color: AppColors.muted,
-                          fontSize: 13.5,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => context.push('/doctor/register'),
-                        child: const Text(
-                          'Register as Doctor',
-                          style: TextStyle(
-                            color: Color(0xFF7C3AED),
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
-                const SizedBox(height: 24),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // --- Dynamic 3D Hero Area with Hover Breathing Animation & Tap Interactivity ---
-  Widget _buildDynamicHeroArea() {
-    return GestureDetector(
-      onTap: _triggerCharacterReaction,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          // Soft ambient circular glow background
-          Container(
-            width: 190,
-            height: 190,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: _isParent
-                    ? [
-                        AppColors.mintSoft.withValues(alpha: 0.9),
-                        AppColors.lavender.withValues(alpha: 0.3),
-                        Colors.transparent,
-                      ]
-                    : [
-                        AppColors.lavender.withValues(alpha: 0.9),
-                        const Color(0xFFEDE9FE).withValues(alpha: 0.3),
-                        Colors.transparent,
-                      ],
               ),
-            ),
-          ),
-
-          // Ground shadow that scales inversely with the character's float
-          AnimatedBuilder(
-            animation: _floatController,
-            builder: (context, _) {
-              final val = _floatController.value;
-              final shadowScale = 1.0 - (val * 0.18);
-              return Positioned(
-                bottom: 8,
-                child: Container(
-                  width: 120 * shadowScale,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.05 * shadowScale),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-              );
-            },
-          ),
-
-          // Dynamic Animated 3D Character
-          AnimatedBuilder(
-            animation: Listenable.merge([_floatController, _tapBounceController]),
-            builder: (context, child) {
-              // Floating offset: gentle smooth sine wave
-              final floatOffset = math.sin(_floatController.value * math.pi) * 8.0;
-              final scale = _tapScaleAnimation.value;
-
-              return Transform.translate(
-                offset: Offset(0, -floatOffset),
-                child: Transform.scale(
-                  scale: scale,
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Image.asset(
-                      _isParent
-                          ? 'assets/images/role_parent.png'
-                          : 'assets/images/role_doctor.png',
-                      width: 160,
-                      height: 160,
-                      fit: BoxFit.contain,
+            ] else ...[
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    'New doctor or clinic? ',
+                    style: AppText.body.copyWith(
+                      color: isDark ? AppColors.darkMuted : AppColors.muted,
+                      fontSize: 13.5,
                     ),
                   ),
-                ),
-              );
-            },
-          ),
-
-          // Interactive Speech Bubble on Tap
-          if (_showBubble)
-            Positioned(
-              top: -14,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 250),
-                opacity: _showBubble ? 1.0 : 0.0,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: AppColors.ink,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.18),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+                  GestureDetector(
+                    onTap: () {
+                      Haptics.light();
+                      context.go('/doctor/register');
+                    },
+                    child: Text(
+                      'Register Clinic',
+                      style: TextStyle(
+                        color: accent,
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
                       ),
-                    ],
-                  ),
-                  child: Text(
-                    _speechMessage,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ),
+                ],
+              ),
+            ],
+            const SizedBox(height: 16),
+            Text(
+              'Protected by Role-Based Access Control & Supabase RLS',
+              textAlign: TextAlign.center,
+              style: AppText.small.copyWith(
+                fontSize: 11,
+                color: isDark ? AppColors.darkMuted : AppColors.muted,
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData icon,
-    bool isPassword = false,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      prefixIcon: Icon(icon, color: AppColors.muted, size: 20),
-      suffixIcon: isPassword
-          ? IconButton(
-              icon: Icon(
-                _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                color: AppColors.muted,
-                size: 20,
-              ),
-              onPressed: () => setState(() => _obscure = !_obscure),
-            )
-          : null,
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.line),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _SocialPillButton extends StatelessWidget {
-  const _SocialPillButton({
+class _RoleSegment extends StatelessWidget {
+  const _RoleSegment({
+    required this.label,
     required this.icon,
-    this.iconSize = 22,
-    this.iconColor = Colors.black,
+    required this.selected,
+    required this.accent,
     required this.onTap,
   });
 
+  final String label;
   final IconData icon;
-  final double iconSize;
-  final Color iconColor;
+  final bool selected;
+  final Color accent;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    final isDark = AppColors.isDark(context);
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        width: 72,
-        height: 48,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: AppColors.line, width: 1.2),
-          color: Colors.white,
+          color: selected ? accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
         ),
-        child: Center(
-          child: Icon(icon, color: iconColor, size: iconSize),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: selected
+                  ? Colors.white
+                  : (isDark ? Colors.white70 : AppColors.muted),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: selected
+                      ? Colors.white
+                      : (isDark ? Colors.white70 : AppColors.muted),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SocialActionTile extends StatelessWidget {
+  const _SocialActionTile({
+    required this.assetPath,
+    required this.label,
+    required this.onTap,
+    this.tintColor,
+  });
+
+  final String assetPath;
+  final String label;
+  final VoidCallback? onTap;
+  final Color? tintColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          height: 48,
+          decoration: BoxDecoration(
+            color: isDark ? AppColors.darkSurface : Colors.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: isDark ? AppColors.darkLine : AppColors.line,
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Image.asset(
+                assetPath,
+                width: 20,
+                height: 20,
+                color: tintColor,
+                filterQuality: FilterQuality.high,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w700,
+                  color: isDark ? Colors.white : AppColors.ink,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

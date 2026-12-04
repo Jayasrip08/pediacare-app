@@ -54,19 +54,19 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Clinical OPD Analytics',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
       ),
       body: SafeArea(
@@ -91,7 +91,7 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
                       backgroundColor: const Color(0xFFF8FAFC),
                       labelStyle: TextStyle(
                         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: isSelected ? Colors.white : AppColors.ink,
+                        color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
                         fontSize: 12.5,
                       ),
                       onSelected: (_) => setState(() => _selectedPeriod = _periods[i]),
@@ -164,7 +164,7 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.line),
                 ),
                 child: Row(
@@ -190,7 +190,7 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        Text(_weekDays[i], style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                        Text(_weekDays[i], style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Theme.of(context).colorScheme.onSurface)),
                       ],
                     );
                   }),
@@ -209,7 +209,7 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: AppColors.mintSoft,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: const Color(0xFFCCFBF1)),
                 ),
                 child: Row(
@@ -254,8 +254,8 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 6, offset: const Offset(0, 2)),
@@ -276,7 +276,7 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(value, style: AppText.h1.copyWith(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.ink)),
+          Text(value, style: AppText.h1.copyWith(fontSize: 20, fontWeight: FontWeight.w900, color: Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 2),
           Text(trend, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
         ],
@@ -293,7 +293,7 @@ class _OpdAnalyticsScreenState extends State<OpdAnalyticsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(d.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.ink)),
+              Text(d.name, style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Theme.of(context).colorScheme.onSurface)),
               Text('${d.count} cases (${(d.percentage * 100).toInt()}%)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: d.color)),
             ],
           ),

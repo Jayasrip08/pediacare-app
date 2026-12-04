@@ -54,9 +54,9 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -67,7 +67,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
           'Book Appointment',
           style: AppText.h2.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -79,8 +79,8 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: AppColors.line.withValues(alpha: 0.7)),
               ),
               child: Row(
@@ -89,7 +89,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                   Text(
                     'Select Department',
                     style: AppText.bodyBold.copyWith(
-                      color: AppColors.ink,
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 15,
                     ),
                   ),
@@ -114,12 +114,12 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                       setState(() => _selectedDept = dept.title);
                       context.push('/parent/select-doctor?dept=${Uri.encodeComponent(dept.title)}');
                     },
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(6),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
+                        color: Theme.of(context).cardColor,
+                        borderRadius: BorderRadius.circular(6),
                         border: Border.all(
                           color: isSelected ? AppColors.primary : AppColors.line.withValues(alpha: 0.7),
                           width: isSelected ? 1.5 : 1.0,
@@ -160,7 +160,7 @@ class _BookAppointmentScreenState extends State<BookAppointmentScreen> {
                                   style: AppText.h3.copyWith(
                                     fontWeight: FontWeight.w700,
                                     fontSize: 15,
-                                    color: AppColors.ink,
+                                    color: Theme.of(context).colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 3),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/widgets.dart';
 
@@ -36,6 +37,12 @@ class _AppointmentConfirmedScreenState extends State<AppointmentConfirmedScreen>
       curve: Curves.elasticOut,
     );
     _animController.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Haptics.heavy();
+        showConfettiOverlay(context);
+      }
+    });
   }
 
   @override
@@ -47,9 +54,9 @@ class _AppointmentConfirmedScreenState extends State<AppointmentConfirmedScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
@@ -60,7 +67,7 @@ class _AppointmentConfirmedScreenState extends State<AppointmentConfirmedScreen>
           'Appointment Confirmed',
           style: AppText.h2.copyWith(
             fontWeight: FontWeight.w800,
-            color: AppColors.ink,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -88,7 +95,7 @@ class _AppointmentConfirmedScreenState extends State<AppointmentConfirmedScreen>
                 style: AppText.h1.copyWith(
                   fontSize: 24,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.ink,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
@@ -108,8 +115,8 @@ class _AppointmentConfirmedScreenState extends State<AppointmentConfirmedScreen>
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.line),
                   boxShadow: [
                     BoxShadow(
@@ -158,7 +165,7 @@ class _AppointmentConfirmedScreenState extends State<AppointmentConfirmedScreen>
                     foregroundColor: AppColors.primary,
                     side: const BorderSide(color: Color(0xFFC7D5FD)),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   child: const Text(
@@ -182,7 +189,7 @@ class _AppointmentConfirmedScreenState extends State<AppointmentConfirmedScreen>
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                   ),
                   child: const Text(
@@ -237,7 +244,7 @@ class _DetailRow extends StatelessWidget {
             text,
             style: AppText.bodyBold.copyWith(
               fontSize: 14,
-              color: AppColors.ink,
+              color: Theme.of(context).colorScheme.onSurface,
               height: 1.35,
             ),
           ),

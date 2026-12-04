@@ -53,7 +53,7 @@ class PregnancyAncView extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.white24,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       'TRIMESTER ${record.trimester}',
@@ -84,7 +84,7 @@ class PregnancyAncView extends ConsumerWidget {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   children: [
@@ -265,7 +265,7 @@ class _VitalItem extends StatelessWidget {
             Text(label, style: AppText.small.copyWith(fontSize: 10, color: AppColors.muted)),
             Text(value,
                 style: AppText.bodyBold.copyWith(
-                    fontSize: 13, color: isAlert ? AppColors.danger : AppColors.ink)),
+                    fontSize: 13, color: isAlert ? AppColors.danger : Theme.of(context).colorScheme.onSurface)),
           ],
         ),
       ],

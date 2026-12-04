@@ -75,3 +75,36 @@ String errorMessage(Object e) {
   final s = e.toString();
   return s.startsWith('Exception: ') ? s.substring(11) : s;
 }
+
+/// Evaluates password strength on a 0-4 scale (length >= 8, uppercase, digit, symbol).
+int passwordStrengthScore(String password) {
+  if (password.isEmpty) return 0;
+  int score = 0;
+  if (password.length >= 8) score++;
+  if (RegExp(r'[A-Z]').hasMatch(password) &&
+      RegExp(r'[a-z]').hasMatch(password)) {
+    score++;
+  }
+  if (RegExp(r'[0-9]').hasMatch(password)) score++;
+  if (RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=/\\\[\]]').hasMatch(password)) {
+    score++;
+  }
+  return score;
+}
+
+/// Enforces strong passwords during account registration.
+String? validateStrongPassword(String? value) {
+  final v = value ?? '';
+  if (v.length < 8) return 'Use at least 8 characters';
+  if (!RegExp(r'[A-Z]').hasMatch(v)) {
+    return 'Include at least 1 uppercase letter';
+  }
+  if (!RegExp(r'[a-z]').hasMatch(v)) {
+    return 'Include at least 1 lowercase letter';
+  }
+  if (!RegExp(r'[0-9]').hasMatch(v)) return 'Include at least 1 number';
+  if (!RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=/\\\[\]]').hasMatch(v)) {
+    return 'Include at least 1 special character (!@#\$...)';
+  }
+  return null;
+}

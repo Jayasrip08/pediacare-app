@@ -62,7 +62,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
       SnackBar(
         backgroundColor: const Color(0xFF0F766E),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         content: Text(
           'Now Calling: Token #${next.tokenNumber} - ${next.patientName}',
           style: const TextStyle(fontWeight: FontWeight.w700),
@@ -79,7 +79,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
       SnackBar(
         backgroundColor: const Color(0xFF1E293B),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         content: Text('Token #${current.tokenNumber} marked In-Consultation.'),
       ),
     );
@@ -101,9 +101,9 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
@@ -134,7 +134,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                 decoration: InputDecoration(
                   labelText: 'Child Name',
                   hintText: 'e.g., Aadhavan R',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 12),
@@ -146,7 +146,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                       decoration: InputDecoration(
                         labelText: 'Age',
                         hintText: 'e.g. 5 yrs',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
                   ),
@@ -156,7 +156,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                       value: gender,
                       decoration: InputDecoration(
                         labelText: 'Gender',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                       items: const [
                         DropdownMenuItem(value: 'Male', child: Text('Male')),
@@ -173,7 +173,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                 decoration: InputDecoration(
                   labelText: 'Chief Complaint',
                   hintText: 'e.g., Acute vomiting, high fever',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -183,7 +183,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: () {
                     final name = nameCtrl.text.trim();
@@ -219,19 +219,19 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
     final current = _currentServing;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Live OPD Queue',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
         actions: [
           IconButton(
@@ -270,7 +270,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.line),
                 ),
                 child: Row(
@@ -305,7 +305,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(6),
                     boxShadow: [
                       BoxShadow(
                         color: AppColors.primary.withValues(alpha: 0.3),
@@ -355,8 +355,8 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                             width: 54,
                             height: 54,
                             decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
+                              color: Theme.of(context).cardColor,
+                              borderRadius: BorderRadius.circular(6),
                             ),
                             child: Center(
                               child: Text(
@@ -409,7 +409,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                               style: FilledButton.styleFrom(
                                 backgroundColor: const Color(0xFF36C6B0),
                                 padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                               ),
                               icon: const Icon(Icons.check_circle_rounded, size: 18),
                               label: const Text('Complete & Next', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
@@ -423,7 +423,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                                 foregroundColor: Colors.white,
                                 side: const BorderSide(color: Colors.white60),
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                               ),
                               onPressed: _markInConsult,
                               child: const Text('In-Consult', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
@@ -434,7 +434,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                               foregroundColor: const Color(0xFFFCA5A5),
                               side: const BorderSide(color: Color(0xFFFCA5A5)),
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                             ),
                             onPressed: _markNoShow,
                             child: const Text('No Show', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
@@ -450,7 +450,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                   padding: const EdgeInsets.all(22),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.line),
                   ),
                   child: Column(
@@ -461,10 +461,10 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                           color: AppColors.lavender.withValues(alpha: 0.6),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.people_outline_rounded, size: 32, color: AppColors.primary),
+                        child: Icon(Icons.people_outline_rounded, size: 32, color: AppColors.primary),
                       ),
                       const SizedBox(height: 10),
-                      Text('No Active Consultation', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                      Text('No Active Consultation', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                       const SizedBox(height: 4),
                       const Text('Add a walk-in patient or tap Call Next to start consulting.', style: TextStyle(color: AppColors.muted, fontSize: 12.5), textAlign: TextAlign.center),
                     ],
@@ -493,7 +493,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: const Text('No waiting patients! All tokens served.', style: TextStyle(color: AppColors.muted)),
                 )
@@ -513,7 +513,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Column(
         children: [
@@ -530,8 +530,8 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 6, offset: const Offset(0, 2)),
@@ -541,7 +541,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => context.push('/doctor/patient/$childId'),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(6),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -551,7 +551,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                   height: 44,
                   decoration: BoxDecoration(
                     color: AppColors.lavender,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Center(
                     child: Text(
@@ -576,7 +576,7 @@ class _OpdQueueScreenState extends State<OpdQueueScreen> {
                   children: [
                     Text(
                       token.appointmentTime,
-                      style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink),
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface),
                     ),
                     const SizedBox(height: 4),
                     const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.muted),

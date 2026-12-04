@@ -66,8 +66,8 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(6))),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(22),
         child: Column(
@@ -90,11 +90,11 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: AppColors.lavender.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: AppColors.lavender.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(6)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Priority: ${_isStatUrgent ? "STAT (Urgent 2h)" : "Routine"}', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.ink)),
+                  Text('Priority: ${_isStatUrgent ? "STAT (Urgent 2h)" : "Routine"}', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Theme.of(context).colorScheme.onSurface)),
                   const SizedBox(height: 4),
                   Text('Clinical Indication: ${_labNotesCtrl.text.trim()}', style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
                 ],
@@ -107,7 +107,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 icon: const Icon(Icons.send_rounded, size: 18),
                 label: const Text('Send to Partner Diagnostic Lab & Parent', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
@@ -136,8 +136,8 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(6))),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(22),
         child: Column(
@@ -160,13 +160,13 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
+              decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(6), border: Border.all(color: AppColors.line)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Specialty: $_selectedSpecialty ($_urgency)', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.primary)),
+                  Text('Specialty: $_selectedSpecialty ($_urgency)', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.primary)),
                   const SizedBox(height: 6),
-                  Text(_referralNotesCtrl.text.trim(), style: const TextStyle(fontSize: 12.5, color: AppColors.ink, height: 1.35)),
+                  Text(_referralNotesCtrl.text.trim(), style: TextStyle(fontSize: 12.5, color: Theme.of(context).colorScheme.onSurface, height: 1.35)),
                 ],
               ),
             ),
@@ -177,7 +177,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 icon: const Icon(Icons.print_rounded, size: 18),
                 label: const Text('Export & Share Referral Letter', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
@@ -205,19 +205,19 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
     final patient = patients.isNotEmpty ? patients.first : null;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Lab & Referral Orders',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
         bottom: TabBar(
           controller: _tabController,
@@ -250,7 +250,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Patient: ${patient?.name ?? "Walk-in Patient"}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: AppColors.ink)),
+                        Text('Patient: ${patient?.name ?? "Walk-in Patient"}', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5, color: Theme.of(context).colorScheme.onSurface)),
                         Text(patient?.ageGender ?? 'Pediatric Consultation', style: const TextStyle(fontSize: 12, color: AppColors.muted)),
                       ],
                     ),
@@ -302,7 +302,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
           Container(
             decoration: BoxDecoration(
               color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: AppColors.line),
             ),
             child: Column(
@@ -317,7 +317,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: checked ? FontWeight.w700 : FontWeight.w500,
-                      color: AppColors.ink,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   onChanged: (v) => setState(() => _labTests[test] = v ?? false),
@@ -334,7 +334,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
             maxLines: 2,
             decoration: InputDecoration(
               hintText: 'e.g., Acute febrile illness with persistent cough',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
             ),
           ),
           const SizedBox(height: 20),
@@ -345,7 +345,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               ),
               icon: const Icon(Icons.assignment_outlined, size: 20),
               label: const Text('Generate Lab Requisition', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -370,7 +370,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
             value: _selectedSpecialty,
             decoration: InputDecoration(
               labelText: 'Pediatric Specialty',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
             ),
             items: const [
               DropdownMenuItem(value: 'Pediatric ENT', child: Text('Pediatric ENT (Ear, Nose, Throat)')),
@@ -404,7 +404,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
             maxLines: 4,
             decoration: InputDecoration(
               hintText: 'Describe patient history, clinical findings, and question for consultant',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
             ),
           ),
           const SizedBox(height: 20),
@@ -415,7 +415,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               ),
               icon: const Icon(Icons.send_rounded, size: 20),
               label: const Text('Sign & Generate Referral Letter', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -433,12 +433,12 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
     return Expanded(
       child: InkWell(
         onTap: () => setState(() => _urgency = label),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(6),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(6),
             border: Border.all(color: isSelected ? AppColors.primary : AppColors.line),
           ),
           child: Text(
@@ -447,7 +447,7 @@ class _LabReferralScreenState extends ConsumerState<LabReferralScreen> with Sing
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-              color: isSelected ? Colors.white : AppColors.ink,
+              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),

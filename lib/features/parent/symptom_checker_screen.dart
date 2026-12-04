@@ -97,9 +97,9 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
@@ -170,7 +170,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                 value: method,
                 decoration: InputDecoration(
                   labelText: 'Measurement Method',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 items: const [
                   DropdownMenuItem(value: 'Forehead', child: Text('Forehead (Infrared Scanner)')),
@@ -186,7 +186,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                 decoration: InputDecoration(
                   labelText: 'Optional Note / Medication Given',
                   hintText: 'e.g., Given 7.5 ml syrup',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -196,7 +196,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: () {
                     setState(() {
@@ -225,19 +225,19 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Symptom & Triage',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
         bottom: TabBar(
           controller: _tabController,
@@ -277,7 +277,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: AppColors.lavender.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
               children: [
@@ -296,7 +296,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                     currentChild != null
                         ? 'Assessing: ${currentChild.name} (${currentChild.age}${currentChild.weightKg != null ? " • ${currentChild.weightKg} kg" : ""})'
                         : 'Assessing Pediatric Symptoms',
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppColors.ink),
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Theme.of(context).colorScheme.onSurface),
                   ),
                 ),
               ],
@@ -327,7 +327,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: AppColors.line),
             ),
             child: Column(
@@ -396,7 +396,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
           Container(
             decoration: BoxDecoration(
               color: const Color(0xFFFEF2F2),
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: const Color(0xFFFECACA)),
             ),
             child: Column(
@@ -433,7 +433,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               ),
               icon: const Icon(Icons.health_and_safety_outlined, size: 20),
               label: const Text('Evaluate Symptoms Now', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
@@ -460,7 +460,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: isSelected ? Colors.white : AppColors.ink),
+          Icon(icon, size: 16, color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface),
           const SizedBox(width: 6),
           Text(label),
         ],
@@ -469,7 +469,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
       backgroundColor: const Color(0xFFF8FAFC),
       labelStyle: TextStyle(
         fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-        color: isSelected ? Colors.white : AppColors.ink,
+        color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
         fontSize: 13,
       ),
       onSelected: (_) => setState(() {
@@ -487,12 +487,12 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
           _duration = value;
           _assessmentSubmitted = false;
         }),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(6),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(6),
             border: Border.all(color: isSelected ? AppColors.primary : AppColors.line),
           ),
           child: Text(
@@ -501,7 +501,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
             style: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-              color: isSelected ? Colors.white : AppColors.ink,
+              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ),
@@ -521,7 +521,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: const Color(0xFFFEF2F2),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: AppColors.danger, width: 2),
         ),
         child: Column(
@@ -554,7 +554,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.danger,
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 icon: const Icon(Icons.phone_in_talk_rounded, size: 18),
                 label: const Text('Call Ambulance / ER (108 / 112)', style: TextStyle(fontWeight: FontWeight.w700)),
@@ -571,7 +571,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: const Color(0xFFFFFBEB),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(color: const Color(0xFFF59E0B), width: 1.5),
         ),
         child: Column(
@@ -604,7 +604,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                 style: FilledButton.styleFrom(
                   backgroundColor: const Color(0xFFD97706),
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                 ),
                 icon: const Icon(Icons.calendar_today_rounded, size: 18),
                 label: Text('Book Appointment with $pediatrician', style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -620,7 +620,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: const Color(0xFFF0FDF4),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.mint, width: 1.5),
       ),
       child: Column(
@@ -650,8 +650,8 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: const Color(0xFFDCFCE7)),
             ),
             child: Column(
@@ -676,7 +676,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
 
   Widget _buildTempLogTab() {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: AppColors.primary,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
@@ -703,7 +703,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                 margin: const EdgeInsets.only(top: 10),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.line),
                 ),
                 child: Column(
@@ -714,10 +714,10 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                         color: AppColors.lavender.withValues(alpha: 0.6),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.thermostat_outlined, size: 36, color: AppColors.primary),
+                      child: Icon(Icons.thermostat_outlined, size: 36, color: AppColors.primary),
                     ),
                     const SizedBox(height: 12),
-                    Text('No Temperature Readings Yet', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink)),
+                    Text('No Temperature Readings Yet', style: AppText.h3.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface)),
                     const SizedBox(height: 6),
                     const Text(
                       'Tap "Log Temperature" below to track fever readings and monitor trends.',
@@ -737,8 +737,8 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(6),
                   border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
                   boxShadow: [
                     BoxShadow(
@@ -755,7 +755,7 @@ class _SymptomCheckerScreenState extends ConsumerState<SymptomCheckerScreen>
                       height: 52,
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                       child: Center(
                         child: Text(

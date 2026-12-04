@@ -7,15 +7,22 @@ import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../core/widgets.dart';
 import '../../data/health_repository.dart';
+import '../../data/notification_service.dart';
 import '../../models/models.dart';
 import '../../providers.dart';
 
 /// Realtime chat between a parent and the clinic for one child.
 class ChatThreadView extends ConsumerStatefulWidget {
-  const ChatThreadView({super.key, required this.chatKey, required this.myRole});
+  const ChatThreadView({
+    super.key,
+    required this.chatKey,
+    required this.myRole,
+    this.recipientName,
+  });
 
   final ChatKey chatKey;
   final UserRole myRole;
+  final String? recipientName;
 
   @override
   ConsumerState<ChatThreadView> createState() => _ChatThreadViewState();
@@ -59,6 +66,12 @@ class _ChatThreadViewState extends ConsumerState<ChatThreadView> {
           .read(chatRepositoryProvider)
           .send(key: widget.chatKey, senderRole: _role, body: text);
       _controller.clear();
+      final target = widget.recipientName ??
+          (widget.myRole == UserRole.parent ? 'Doctor' : 'Parent');
+      NotificationService.instance.showChatNotification(
+        title: 'Message to $target',
+        body: text,
+      );
     } catch (e) {
       if (mounted) showToast(context, errorMessage(e), error: true);
     } finally {
@@ -85,6 +98,12 @@ class _ChatThreadViewState extends ConsumerState<ChatThreadView> {
       final path = await repo.uploadAttachment(
           childId: widget.chatKey.childId, fileName: file.name, bytes: bytes);
       await repo.send(key: widget.chatKey, senderRole: _role, attachmentPath: path);
+      final target = widget.recipientName ??
+          (widget.myRole == UserRole.parent ? 'Doctor' : 'Parent');
+      NotificationService.instance.showChatNotification(
+        title: 'Attachment sent to $target',
+        body: file.name,
+      );
     } catch (e) {
       if (mounted) showToast(context, errorMessage(e), error: true);
     } finally {
@@ -95,47 +114,120 @@ class _ChatThreadViewState extends ConsumerState<ChatThreadView> {
   @override
   Widget build(BuildContext context) {
     final msgs = ref.watch(messagesProvider(widget.chatKey));
-    ref.listen<AsyncValue<List<Message>>>(messagesProvider(widget.chatKey), (_, next) {
-      next.whenData(_markRead);
+    ref.listen<AsyncValue<List<Message>>>(messagesProvider(widget.chatKey), (prev, next) {
+      next.whenData((list) {
+        _markRead(list);
+        final prevLen = prev?.valueOrNull?.length ?? 0;
+        if (prev?.valueOrNull != null && list.length > prevLen) {
+          final latest = list.last;
+          if (latest.senderRole != _role) {
+            NotificationService.instance.showChatNotification(
+              title: latest.senderRole == 'doctor'
+                  ? 'New message from ${widget.recipientName ?? 'Doctor'}'
+                  : 'New message from ${widget.recipientName ?? 'Parent'}',
+              body: latest.body ?? 'Sent an attachment',
+            );
+          }
+        }
+      });
     });
 
+    final isDark = AppColors.isDark(context);
     return Column(
       children: [
         Expanded(
-          child: msgs.when(
-            loading: () => const LoadingView(),
-            error: (e, _) => ErrorView(
-              message: errorMessage(e),
-              onRetry: () => ref.invalidate(messagesProvider(widget.chatKey)),
-            ),
-            data: (list) {
-              if (list.isEmpty) {
-                return EmptyState(
-                  icon: Icons.chat_bubble_outline_rounded,
-                  title: 'Start the conversation',
-                  message: widget.myRole == UserRole.parent
-                      ? 'Share symptoms, photos or ask your doctor a question.'
-                      : 'No messages with this family yet.',
-                );
-              }
-              return ListView.builder(
-                reverse: true,
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                itemCount: list.length,
-                itemBuilder: (_, i) {
-                  final k = list.length - 1 - i; // chronological index
-                  final m = list[k];
-                  final showDay =
-                      k == 0 || dateOnly(list[k - 1].createdAt) != dateOnly(m.createdAt);
-                  return Column(
-                    children: [
-                      if (showDay) _DayChip(m.createdAt),
-                      _Bubble(message: m, mine: m.senderRole == _role),
-                    ],
+          child: Container(
+            color: isDark ? AppColors.darkBg : const Color(0xFFF3F6FB),
+            child: msgs.when(
+              loading: () => const LoadingView(),
+              error: (e, _) => ErrorView(
+                message: errorMessage(e),
+                onRetry: () => ref.invalidate(messagesProvider(widget.chatKey)),
+              ),
+              data: (list) {
+                if (list.isEmpty) {
+                  final prompts = widget.myRole == UserRole.parent
+                      ? const [
+                          'Hello Doctor, I have a quick question',
+                          'Dosage clarification needed',
+                          'Follow-up on recent visit',
+                        ]
+                      : const [
+                          'Hello! How is your child feeling today?',
+                          'Please share a quick temperature update',
+                          'Your prescription is ready',
+                        ];
+                  return Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.forum_rounded,
+                              color: AppColors.primary,
+                              size: 30,
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text('Start the conversation', style: AppText.h2),
+                          const SizedBox(height: 6),
+                          Text(
+                            widget.myRole == UserRole.parent
+                                ? 'Share symptoms, photos, or ask your pediatrician a question.'
+                                : 'Send a message, care instruction, or follow-up note.',
+                            textAlign: TextAlign.center,
+                            style: AppText.muted,
+                          ),
+                          const SizedBox(height: 18),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final p in prompts)
+                                ActionChip(
+                                  label: Text(p, style: AppText.small.copyWith(fontWeight: FontWeight.w600)),
+                                  backgroundColor: isDark ? AppColors.darkCard : Colors.white,
+                                  side: BorderSide(color: isDark ? AppColors.darkLine : AppColors.line),
+                                  onPressed: () {
+                                    _controller.text = p;
+                                    _sendText();
+                                  },
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
                   );
-                },
-              );
-            },
+                }
+                return ListView.builder(
+                  reverse: true,
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+                  itemCount: list.length,
+                  itemBuilder: (_, i) {
+                    final k = list.length - 1 - i; // chronological index
+                    final m = list[k];
+                    final showDay =
+                        k == 0 || dateOnly(list[k - 1].createdAt) != dateOnly(m.createdAt);
+                    return Column(
+                      children: [
+                        if (showDay) _DayChip(m.createdAt),
+                        _Bubble(message: m, mine: m.senderRole == _role),
+                      ],
+                    );
+                  },
+                );
+              },
+            ),
           ),
         ),
         _Composer(
@@ -171,22 +263,37 @@ class _Bubble extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final fg = mine ? Colors.white : AppColors.ink;
+    final isDark = AppColors.isDark(context);
+    final fg = mine ? Colors.white : Theme.of(context).colorScheme.onSurface;
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 3),
+        margin: const EdgeInsets.symmetric(vertical: 4),
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
         decoration: BoxDecoration(
-          color: mine ? AppColors.navy : Colors.white,
-          border: mine ? null : Border.all(color: AppColors.line),
+          gradient: mine
+              ? const LinearGradient(
+                  colors: [AppColors.primary, Color(0xFF0284C7)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: mine ? null : (isDark ? AppColors.darkCard : Colors.white),
+          border: mine ? null : Border.all(color: isDark ? AppColors.darkLine : AppColors.line),
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(18),
             topRight: const Radius.circular(18),
             bottomLeft: Radius.circular(mine ? 18 : 4),
             bottomRight: Radius.circular(mine ? 4 : 18),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.18 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -244,7 +351,7 @@ class _Attachment extends ConsumerWidget {
             ? GestureDetector(
                 onTap: () => _open(u),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(6),
                   child: Image.network(u, width: 200, height: 160, fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const SizedBox(
                           width: 200, height: 80, child: Icon(Icons.broken_image_outlined))),
@@ -259,7 +366,7 @@ class _Attachment extends ConsumerWidget {
                         color: mine ? Colors.white : AppColors.danger),
                     const SizedBox(width: 8),
                     Text('Open document',
-                        style: AppText.bodyBold.copyWith(color: mine ? Colors.white : AppColors.ink)),
+                        style: AppText.bodyBold.copyWith(color: mine ? Colors.white : Theme.of(context).colorScheme.onSurface)),
                   ],
                 ),
               ),
@@ -283,9 +390,15 @@ class _Composer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppColors.isDark(context);
     return Container(
-      color: Colors.white,
-      padding: EdgeInsets.fromLTRB(8, 8, 8, 8 + MediaQuery.of(context).padding.bottom * 0),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : Colors.white,
+        border: Border(
+          top: BorderSide(color: isDark ? AppColors.darkLine : AppColors.line),
+        ),
+      ),
+      padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
       child: SafeArea(
         top: false,
         child: Row(
@@ -293,7 +406,10 @@ class _Composer extends StatelessWidget {
           children: [
             IconButton(
               onPressed: sending ? null : onAttach,
-              icon: const Icon(Icons.attach_file_rounded, color: AppColors.muted),
+              icon: Icon(
+                Icons.attach_file_rounded,
+                color: isDark ? AppColors.darkMuted : AppColors.muted,
+              ),
             ),
             Expanded(
               child: TextField(
@@ -301,11 +417,13 @@ class _Composer extends StatelessWidget {
                 minLines: 1,
                 maxLines: 4,
                 textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.send,
+                onSubmitted: (_) => onSend(),
                 decoration: InputDecoration(
-                  hintText: 'Type a message',
+                  hintText: 'Type a message...',
                   filled: true,
-                  fillColor: AppColors.bg,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  fillColor: isDark ? AppColors.darkBg : const Color(0xFFF3F6FB),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(24), borderSide: BorderSide.none),
                   enabledBorder: OutlineInputBorder(
@@ -315,21 +433,21 @@ class _Composer extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 8),
             Material(
-              color: AppColors.orange,
+              color: AppColors.primary,
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
                 onTap: sending ? null : onSend,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(11),
                   child: sending
                       ? const SizedBox(
                           width: 22,
                           height: 22,
                           child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
-                      : const Icon(Icons.send_rounded, color: Colors.white, size: 22),
+                      : const Icon(Icons.send_rounded, color: Colors.white, size: 21),
                 ),
               ),
             ),

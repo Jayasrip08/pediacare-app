@@ -1,17 +1,72 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/utils.dart';
+import 'data/app_icon_service.dart';
 import 'data/appointment_repository.dart';
 import 'data/auth_repository.dart';
 import 'data/chat_repository.dart';
 import 'data/clinic_repository.dart';
 import 'data/department_repository.dart';
 import 'data/health_repository.dart';
+import 'data/local_storage_service.dart';
 import 'data/prescription_repository.dart';
+import 'features/doctor/pediatric_formulary.dart';
 import 'models/models.dart';
+import 'models/subscription_model.dart';
+
+// ---------------------------------------------------------------------------
+// Subscription (SaaS Basic / Plus / Pro)
+// ---------------------------------------------------------------------------
+class SubscriptionNotifier extends StateNotifier<SubscriptionState> {
+  SubscriptionNotifier(this._ref)
+      : super(LocalStorageService.instance.loadSubscription());
+
+  final Ref _ref;
+
+  Future<void> selectTier(SubscriptionTier newTier) async {
+    final now = DateTime.now();
+    final updated = state.copyWith(
+      tier: newTier,
+      billingStartedAt: now,
+      nextBillingDate: now.add(const Duration(days: 30)),
+    );
+    state = updated;
+    await LocalStorageService.instance.saveSubscription(updated);
+
+    // Best-effort sync to Supabase profile if signed in
+    final uid = _ref.read(userIdProvider);
+    if (uid != null) {
+      try {
+        await _ref.read(supabaseProvider).from('profiles').update({
+          'subscription_tier': newTier.key,
+          'subscription_expires_at':
+              updated.nextBillingDate?.toIso8601String(),
+        }).eq('id', uid);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> applyLauncherIcon(SubscriptionTier tier) async {
+    await AppIconService.applyTierIcon(tier);
+  }
+}
+
+final subscriptionProvider =
+    StateNotifierProvider<SubscriptionNotifier, SubscriptionState>((ref) {
+  return SubscriptionNotifier(ref);
+});
+
+// ---------------------------------------------------------------------------
+// Theme Mode (Light / Dark)
+// ---------------------------------------------------------------------------
+final themeModeProvider = StateProvider<ThemeMode>((ref) {
+  ref.listenSelf((_, next) => LocalStorageService.instance.saveThemeMode(next));
+  return LocalStorageService.instance.loadThemeMode();
+});
 
 // ---------------------------------------------------------------------------
 // Infrastructure
@@ -55,7 +110,13 @@ final profileProvider = FutureProvider<Profile?>((ref) async {
 // Parent: children + selection
 // ---------------------------------------------------------------------------
 class ChildrenNotifier extends StateNotifier<List<Child>> {
-  ChildrenNotifier() : super(const []);
+  ChildrenNotifier() : super(LocalStorageService.instance.loadChildren());
+
+  @override
+  set state(List<Child> value) {
+    super.state = value;
+    LocalStorageService.instance.saveChildren(value);
+  }
 
   void addChild(Child child) {
     state = [child, ...state.where((c) => c.id != child.id)];
@@ -86,7 +147,10 @@ final childrenProvider = FutureProvider<List<Child>>((ref) async {
   }
 });
 
-final selectedChildIdProvider = StateProvider<String?>((ref) => null);
+final selectedChildIdProvider = StateProvider<String?>((ref) {
+  ref.listenSelf((_, next) => LocalStorageService.instance.saveSelectedChildId(next));
+  return LocalStorageService.instance.loadSelectedChildId();
+});
 
 final selectedChildProvider = Provider<AsyncValue<Child?>>((ref) {
   final children = ref.watch(childrenProvider);
@@ -103,7 +167,13 @@ final selectedChildProvider = Provider<AsyncValue<Child?>>((ref) {
 // ---------------------------------------------------------------------------
 
 class LocalPrescriptionsNotifier extends StateNotifier<List<Prescription>> {
-  LocalPrescriptionsNotifier() : super(const []);
+  LocalPrescriptionsNotifier() : super(LocalStorageService.instance.loadPrescriptions());
+
+  @override
+  set state(List<Prescription> value) {
+    super.state = value;
+    LocalStorageService.instance.savePrescriptions(value);
+  }
 
   void addPrescription(Prescription rx) {
     state = [rx, ...state.where((p) => p.id != rx.id)];
@@ -116,7 +186,13 @@ final localPrescriptionsProvider =
 });
 
 class LocalRecordsNotifier extends StateNotifier<List<MedicalRecord>> {
-  LocalRecordsNotifier() : super(const []);
+  LocalRecordsNotifier() : super(LocalStorageService.instance.loadRecords());
+
+  @override
+  set state(List<MedicalRecord> value) {
+    super.state = value;
+    LocalStorageService.instance.saveRecords(value);
+  }
 
   void addRecord(MedicalRecord record) {
     state = [record, ...state.where((r) => r.id != record.id)];
@@ -247,7 +323,13 @@ final prescriptionProvider = FutureProvider.autoDispose.family<Prescription, Str
 );
 
 class LocalAppointmentsNotifier extends StateNotifier<List<Appointment>> {
-  LocalAppointmentsNotifier() : super(const []);
+  LocalAppointmentsNotifier() : super(LocalStorageService.instance.loadAppointments());
+
+  @override
+  set state(List<Appointment> value) {
+    super.state = value;
+    LocalStorageService.instance.saveAppointments(value);
+  }
 
   void addAppointment(Appointment appt) {
     state = [appt, ...state.where((a) => a.id != appt.id)];
@@ -297,6 +379,8 @@ final childClinicProvider = FutureProvider.autoDispose.family<Clinic?, String>(
     final remote = await ref.watch(clinicRepositoryProvider).clinicOfChild(childId);
     if (remote != null) return remote;
   } catch (_) {}
+  final localClinics = ref.watch(localClinicsProvider);
+  if (localClinics.isNotEmpty) return localClinics.values.first;
   return null;
 });
 
@@ -330,10 +414,19 @@ final messagesProvider = StreamProvider.autoDispose.family<List<Message>, ChatKe
 // RBAC & Doctor Accounts
 // ---------------------------------------------------------------------------
 /// Active authenticated role for RBAC enforcement
-final currentUserRoleProvider = StateProvider<UserRole?>((ref) => null);
+final currentUserRoleProvider = StateProvider<UserRole?>((ref) {
+  ref.listenSelf((_, next) => LocalStorageService.instance.saveUserRole(next));
+  return LocalStorageService.instance.loadUserRole();
+});
 
 class DoctorAccountsNotifier extends StateNotifier<List<DoctorAccount>> {
-  DoctorAccountsNotifier() : super(const []);
+  DoctorAccountsNotifier() : super(LocalStorageService.instance.loadDoctors());
+
+  @override
+  set state(List<DoctorAccount> value) {
+    super.state = value;
+    LocalStorageService.instance.saveDoctors(value);
+  }
 
   void addDoctor(DoctorAccount doctor) {
     state = [...state.where((d) => d.id != doctor.id), doctor];
@@ -345,6 +438,18 @@ class DoctorAccountsNotifier extends StateNotifier<List<DoctorAccount>> {
         if (d.id == doctor.id) doctor else d
     ];
   }
+
+  void updateDoctorSignature(String doctorId, String? signatureBase64) {
+    state = [
+      for (final d in state)
+        if (d.id == doctorId)
+          signatureBase64 == null
+              ? d.copyWith(clearSignature: true)
+              : d.copyWith(signatureBase64: signatureBase64)
+        else
+          d
+    ];
+  }
 }
 
 final doctorAccountsProvider =
@@ -352,7 +457,10 @@ final doctorAccountsProvider =
   return DoctorAccountsNotifier();
 });
 
-final activeDoctorIdProvider = StateProvider<String>((ref) => '');
+final activeDoctorIdProvider = StateProvider<String>((ref) {
+  ref.listenSelf((_, next) => LocalStorageService.instance.saveActiveDoctorId(next));
+  return LocalStorageService.instance.loadActiveDoctorId();
+});
 
 final currentDoctorAccountProvider = Provider<DoctorAccount>((ref) {
   final doctors = ref.watch(doctorAccountsProvider);
@@ -377,7 +485,13 @@ final currentDoctorAccountProvider = Provider<DoctorAccount>((ref) {
 // ---------------------------------------------------------------------------
 
 class DoctorClinicsNotifier extends StateNotifier<Map<String, Clinic>> {
-  DoctorClinicsNotifier() : super(const {});
+  DoctorClinicsNotifier() : super(LocalStorageService.instance.loadClinics());
+
+  @override
+  set state(Map<String, Clinic> value) {
+    super.state = value;
+    LocalStorageService.instance.saveClinics(value);
+  }
 
   void setClinic(String doctorId, Clinic clinic) {
     state = {...state, doctorId: clinic};
@@ -419,6 +533,24 @@ class DoctorClinicsNotifier extends StateNotifier<Map<String, Clinic>> {
   void registerDoctorToClinic(String doctorId, Clinic clinic) {
     state = {...state, doctorId: clinic};
   }
+
+  void updateHeaderTemplate(String doctorId, String? headerBase64) {
+    final current = state[doctorId];
+    if (current == null) return;
+    final updated = headerBase64 == null
+        ? current.copyWith(clearHeaderImage: true)
+        : current.copyWith(headerImageBase64: headerBase64);
+    state = {...state, doctorId: updated};
+  }
+
+  void setSelectedSignatureDoctor(String doctorId, String? signatureDoctorId) {
+    final current = state[doctorId];
+    if (current == null) return;
+    state = {
+      ...state,
+      doctorId: current.copyWith(selectedSignatureDoctorId: signatureDoctorId),
+    };
+  }
 }
 
 final localClinicsProvider =
@@ -433,7 +565,13 @@ final localClinicsProvider =
 class DoctorPatientsNotifier
     extends StateNotifier<Map<String, List<DoctorPatient>>> {
   DoctorPatientsNotifier()
-      : super(const {});
+      : super(LocalStorageService.instance.loadDoctorPatients());
+
+  @override
+  set state(Map<String, List<DoctorPatient>> value) {
+    super.state = value;
+    LocalStorageService.instance.saveDoctorPatients(value);
+  }
 
   void addPatientToDoctor(String doctorId, DoctorPatient patient) {
     final list = state[doctorId] ?? [];
@@ -486,23 +624,39 @@ final currentDoctorPatientsProvider = Provider<List<DoctorPatient>>((ref) {
         childApptWithThisDoc;
 
     if (!alreadyIn && isDocMatch) {
+      final matchingAppt = localAppts
+          .where((a) =>
+              a.childId == c.id &&
+              ((docName.isNotEmpty &&
+                      a.doctorName != null &&
+                      a.doctorName!.toLowerCase().contains(docName)) ||
+                  (docClinicId.isNotEmpty && a.clinicId == docClinicId)))
+          .firstOrNull;
+      final derivedStatus = switch (matchingAppt?.status) {
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+        'in_consult' => 'In Consult',
+        _ => 'Scheduled',
+      };
       baseList.add(DoctorPatient(
         id: c.id,
         name: c.name,
         ageDisplay: c.age,
-        condition: (c.chronicConditions != null &&
-                c.chronicConditions!.isNotEmpty &&
-                c.chronicConditions != 'None')
-            ? c.chronicConditions!
-            : 'General Pediatric Care',
-        time: '11:00 AM',
+        condition: (matchingAppt?.reason != null && matchingAppt!.reason!.isNotEmpty)
+            ? matchingAppt.reason!
+            : (c.chronicConditions != null &&
+                    c.chronicConditions!.isNotEmpty &&
+                    c.chronicConditions != 'None')
+                ? c.chronicConditions!
+                : 'General Pediatric Care',
+        time: matchingAppt != null ? fmtTime(matchingAppt.scheduledAt) : '11:00 AM',
         avatarPath: 'assets/images/avatar_child.png',
         gender: c.gender,
         bloodGroup: c.bloodGroup,
         weightKg: c.weightKg,
         parentName: c.parentName ?? 'Parent',
         parentPhone: c.parentPhone ?? '',
-        status: 'Scheduled',
+        status: derivedStatus,
         lastVisit: DateTime.now().subtract(const Duration(days: 15)),
       ));
     }
@@ -631,15 +785,42 @@ final chatThreadsProvider =
     FutureProvider.autoDispose<List<ChatThread>>((ref) async {
   final clinic = ref.watch(myClinicProvider).valueOrNull;
   if (clinic == null) return [];
+  final knownChildren = ref.watch(localChildrenProvider);
+  final docPatients = ref.watch(currentDoctorPatientsProvider);
+  final local = await ref.watch(chatRepositoryProvider).localThreads(
+        clinicId: clinic.id,
+        knownChildren: knownChildren,
+        docPatients: docPatients,
+      );
   try {
-    return await ref.watch(clinicRepositoryProvider).chatThreads(clinic.id);
+    final remote = await ref.watch(clinicRepositoryProvider).chatThreads(clinic.id);
+    final seen = {for (final t in remote) t.childId};
+    return [
+      ...remote,
+      for (final t in local)
+        if (!seen.contains(t.childId)) t,
+    ];
   } catch (_) {
-    return [];
+    return local;
   }
 });
 
-final formularyProvider = FutureProvider.autoDispose<List<DrugFormulary>>(
-    (ref) => ref.watch(prescriptionRepositoryProvider).formulary());
+final formularyProvider = FutureProvider.autoDispose<List<DrugFormulary>>((ref) async {
+  try {
+    final remote = await ref.watch(prescriptionRepositoryProvider).formulary();
+    if (remote.isEmpty) return defaultPediatricFormulary;
+    final seen = <String>{
+      for (final r in remote) '${r.name.toLowerCase()}|${r.form.toLowerCase()}',
+    };
+    return [
+      ...remote,
+      for (final d in defaultPediatricFormulary)
+        if (!seen.contains('${d.name.toLowerCase()}|${d.form.toLowerCase()}')) d,
+    ];
+  } catch (_) {
+    return defaultPediatricFormulary;
+  }
+});
 
 /// Child timeline for the doctor: visits, prescriptions, vaccines given, growth checks.
 final timelineProvider =

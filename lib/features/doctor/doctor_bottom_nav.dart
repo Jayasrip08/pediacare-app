@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme.dart';
+import '../parent/parent_bottom_nav.dart';
 
 class DoctorBottomNav extends StatelessWidget {
   const DoctorBottomNav({super.key, required this.currentIndex});
@@ -10,63 +10,62 @@ class DoctorBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, -3),
-          ),
-        ],
+    const items = <_DoctorTabItem>[
+      _DoctorTabItem(
+        label: 'PediaCare',
+        route: '/doctor/dashboard',
+        isBrandLogo: true,
+        icon: Icons.grid_view_outlined,
+        activeIcon: Icons.grid_view_rounded,
       ),
-      child: NavigationBar(
-        selectedIndex: currentIndex,
-        onDestinationSelected: (i) {
-          if (i == currentIndex) return;
-          switch (i) {
-            case 0:
-              context.go('/doctor/dashboard');
-              break;
-            case 1:
-              context.go('/doctor/patients');
-              break;
-            case 2:
-              context.go('/doctor/appointments');
-              break;
-            case 3:
-              context.go('/doctor/clinic');
-              break;
-          }
-        },
-        backgroundColor: Colors.white,
-        indicatorColor: AppColors.lavender,
-        elevation: 0,
-        height: 64,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.grid_view_outlined),
-            selectedIcon: Icon(Icons.grid_view_rounded, color: AppColors.primary),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.people_outline_rounded),
-            selectedIcon: Icon(Icons.people_rounded, color: AppColors.primary),
-            label: 'Patients',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month_rounded, color: AppColors.primary),
-            label: 'Appointments',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.local_hospital_outlined),
-            selectedIcon: Icon(Icons.local_hospital_rounded, color: AppColors.primary),
-            label: 'Clinic',
-          ),
-        ],
+      _DoctorTabItem(
+        label: 'Patients',
+        route: '/doctor/patients',
+        icon: Icons.people_outline_rounded,
+        activeIcon: Icons.people_rounded,
       ),
+      _DoctorTabItem(
+        label: 'Visits',
+        route: '/doctor/appointments',
+        icon: Icons.calendar_month_outlined,
+        activeIcon: Icons.calendar_month_rounded,
+      ),
+      _DoctorTabItem(
+        label: 'Clinic',
+        route: '/doctor/clinic',
+        icon: Icons.local_hospital_outlined,
+        activeIcon: Icons.local_hospital_rounded,
+      ),
+    ];
+
+    return ModernPediatricBottomBar(
+      currentIndex: currentIndex,
+      items: items,
+      onTap: (i) {
+        if (i == currentIndex) return;
+        context.go(items[i].route);
+      },
     );
   }
+}
+
+class _DoctorTabItem implements NavBarTabItem {
+  const _DoctorTabItem({
+    required this.label,
+    required this.route,
+    required this.icon,
+    required this.activeIcon,
+    this.isBrandLogo = false,
+  });
+
+  @override
+  final String label;
+  @override
+  final String route;
+  @override
+  final IconData icon;
+  @override
+  final IconData activeIcon;
+  @override
+  final bool isBrandLogo;
 }

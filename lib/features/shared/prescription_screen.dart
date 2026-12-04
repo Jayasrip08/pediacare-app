@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:printing/printing.dart';
@@ -81,34 +84,80 @@ class PrescriptionScreen extends ConsumerWidget {
       body: AsyncValueView<Prescription>(
         value: async,
         onRetry: () => ref.invalidate(prescriptionProvider(id)),
-        data: (p) => ListView(
+        data: (p) {
+          Uint8List? headerBytes;
+          if (p.clinicHeaderImageBase64 != null &&
+              p.clinicHeaderImageBase64!.isNotEmpty) {
+            try {
+              headerBytes = base64Decode(p.clinicHeaderImageBase64!);
+            } catch (_) {}
+          }
+          Uint8List? sigBytes;
+          if (p.doctorSignatureBase64 != null &&
+              p.doctorSignatureBase64!.isNotEmpty) {
+            try {
+              sigBytes = base64Decode(p.doctorSignatureBase64!);
+            } catch (_) {}
+          }
+          return ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
           children: [
-            AppCard(
-              color: AppColors.navy,
-              borderColor: AppColors.navy,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(p.clinicName ?? 'Clinic', style: AppText.h1.copyWith(color: Colors.white)),
-                  if (p.clinicAddress != null) ...[
-                    const SizedBox(height: 4),
-                    Text(p.clinicAddress!, style: AppText.small.copyWith(color: Colors.white70)),
-                  ],
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(p.doctorName ?? 'Doctor',
-                            style: AppText.bodyBold.copyWith(color: Colors.white)),
+            if (headerBytes != null)
+              AppCard(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.memory(
+                        headerBytes,
+                        width: double.infinity,
+                        fit: BoxFit.fitWidth,
                       ),
-                      Text(fmtDate(p.createdAt),
-                          style: AppText.small.copyWith(color: AppColors.orange)),
+                    ),
+                    const SizedBox(height: 10),
+                    const Divider(),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(p.doctorName ?? 'Doctor',
+                              style: AppText.bodyBold),
+                        ),
+                        Text(fmtDate(p.createdAt),
+                            style: AppText.small.copyWith(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            else
+              AppCard(
+                color: AppColors.navy,
+                borderColor: AppColors.navy,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.clinicName ?? 'Clinic', style: AppText.h1.copyWith(color: Colors.white)),
+                    if (p.clinicAddress != null) ...[
+                      const SizedBox(height: 4),
+                      Text(p.clinicAddress!, style: AppText.small.copyWith(color: Colors.white70)),
                     ],
-                  ),
-                ],
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(p.doctorName ?? 'Doctor',
+                              style: AppText.bodyBold.copyWith(color: Colors.white)),
+                        ),
+                        Text(fmtDate(p.createdAt),
+                            style: AppText.small.copyWith(color: AppColors.orange)),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 12),
             AppCard(
               child: Column(
@@ -171,6 +220,33 @@ class PrescriptionScreen extends ConsumerWidget {
               const SectionHeader('Doctor’s advice'),
               AppCard(child: Text(p.notes!, style: AppText.body)),
             ],
+            if (sigBytes != null || p.doctorName != null) ...[
+              const SizedBox(height: 14),
+              AppCard(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (sigBytes != null)
+                          SizedBox(
+                            height: 54,
+                            width: 150,
+                            child: Image.memory(sigBytes, fit: BoxFit.contain),
+                          ),
+                        const SizedBox(height: 4),
+                        Text(p.doctorName ?? 'Prescribing Doctor',
+                            style: AppText.bodyBold),
+                        if (p.doctorRegNo != null && p.doctorRegNo!.isNotEmpty)
+                          Text('Reg. No: ${p.doctorRegNo}',
+                              style: AppText.small),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
             const SizedBox(height: 20),
             AppButton(
               label: 'Download / share PDF',
@@ -191,7 +267,8 @@ class PrescriptionScreen extends ConsumerWidget {
               textAlign: TextAlign.center,
             ),
           ],
-        ),
+        );
+        },
       ),
     );
   }

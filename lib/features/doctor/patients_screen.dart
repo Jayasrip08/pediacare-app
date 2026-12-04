@@ -10,7 +10,9 @@ import '../../providers.dart';
 import 'doctor_bottom_nav.dart';
 
 class PatientsScreen extends ConsumerStatefulWidget {
-  const PatientsScreen({super.key});
+  const PatientsScreen({super.key, this.embedded = false});
+
+  final bool embedded;
 
   @override
   ConsumerState<PatientsScreen> createState() => _PatientsScreenState();
@@ -35,7 +37,7 @@ class _PatientsScreenState extends ConsumerState<PatientsScreen> {
         return StatefulBuilder(
           builder: (context, setDlgState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
               title: Text(
                 'Add Patient to ${doctor.name}',
                 style: AppText.h2.copyWith(fontSize: 17, fontWeight: FontWeight.w800),
@@ -123,7 +125,7 @@ class _PatientsScreenState extends ConsumerState<PatientsScreen> {
                 FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: () {
                     if (!formKey.currentState!.validate()) return;
@@ -165,7 +167,7 @@ class _PatientsScreenState extends ConsumerState<PatientsScreen> {
     final currentDoc = ref.watch(currentDoctorAccountProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -178,7 +180,7 @@ class _PatientsScreenState extends ConsumerState<PatientsScreen> {
           ],
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
           IconButton(
@@ -244,7 +246,7 @@ class _PatientsScreenState extends ConsumerState<PatientsScreen> {
                           FilledButton.icon(
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.primary,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                             ),
                             onPressed: () => _showAddPatientDialog(context, currentDoc),
                             icon: const Icon(Icons.person_add_rounded, size: 18),
@@ -322,7 +324,8 @@ class _PatientsScreenState extends ConsumerState<PatientsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const DoctorBottomNav(currentIndex: 1),
+      bottomNavigationBar:
+          widget.embedded ? null : const DoctorBottomNav(currentIndex: 1),
     );
   }
 }

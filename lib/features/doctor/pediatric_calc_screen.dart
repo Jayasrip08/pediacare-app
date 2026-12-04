@@ -48,19 +48,19 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Pediatric Dose & Resus',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
         bottom: TabBar(
           controller: _tabController,
@@ -179,7 +179,7 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
           style: TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
-            color: isSelected ? Colors.white : AppColors.ink,
+            color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ),
@@ -328,7 +328,7 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(6),
             boxShadow: [
               BoxShadow(
                 color: AppColors.primary.withValues(alpha: 0.25),
@@ -389,18 +389,18 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.line),
+            color: Theme.of(context).cardColor,
+            borderRadius: BorderRadius.circular(6),
+            border: Border.all(color: Theme.of(context).dividerColor),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Recommended Solutions (Isotonic Maintenance):',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: AppColors.ink),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5, color: Theme.of(context).colorScheme.onSurface),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
                 '• Standard: D5 0.9% Normal Saline with 20 mEq/L KCl (Prevents hospital-acquired hyponatremia).\n'
                 '• Alternative: D5 0.45% NS + 20 mEq KCl in stable non-surgical children.\n'
@@ -408,7 +408,7 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
                 '   - Mild (5%): 50 mL/kg\n'
                 '   - Moderate (10%): 100 mL/kg\n'
                 '   - Add deficit to maintenance over 24-48 hours.',
-                style: TextStyle(fontSize: 12.5, height: 1.4, color: AppColors.ink),
+                style: TextStyle(fontSize: 12.5, height: 1.4, color: Theme.of(context).colorScheme.onSurface),
               ),
             ],
           ),
@@ -433,7 +433,7 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.line),
       ),
       child: Column(
@@ -460,8 +460,8 @@ class _PediatricCalcScreenState extends State<PediatricCalcScreen>
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.02), blurRadius: 6, offset: const Offset(0, 2)),

@@ -226,7 +226,7 @@ class _MetricTile extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             value == null ? '-' : numFmt(value!),
-            style: AppText.h1.copyWith(color: selected ? Colors.white : AppColors.ink),
+            style: AppText.h1.copyWith(color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface),
           ),
           Text(unit,
               style: AppText.small.copyWith(color: selected ? AppColors.orange : AppColors.muted)),
@@ -422,7 +422,7 @@ class _AddGrowthFormState extends ConsumerState<_AddGrowthForm> {
         Text('Add measurement', style: AppText.h1),
         const SizedBox(height: 16),
         InkWell(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(6),
           onTap: () async {
             final d = await pickDate(context,
                 initial: _date, first: DateTime(2000), last: DateTime.now());

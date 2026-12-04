@@ -68,7 +68,7 @@ class _JoinClinicScreenState extends ConsumerState<JoinClinicScreen> {
           Text('Scan the QR code displayed at your pediatrician’s clinic.', style: AppText.muted),
           const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(6),
             child: SizedBox(
               height: 300,
               child: Stack(
@@ -88,7 +88,7 @@ class _JoinClinicScreenState extends ConsumerState<JoinClinicScreen> {
                       height: 200,
                       decoration: BoxDecoration(
                         border: Border.all(color: AppColors.orange, width: 3),
-                        borderRadius: BorderRadius.circular(24),
+                        borderRadius: BorderRadius.circular(6),
                       ),
                     ),
                   ),

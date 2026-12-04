@@ -17,14 +17,28 @@ class AuthRepository {
   Future<AuthResponse> signInWithEmail(String email, String password) =>
       _c.auth.signInWithPassword(email: email, password: password);
 
-  Future<AuthResponse> signUpWithEmail(String email, String password) =>
-      _c.auth.signUp(email: email, password: password);
+  Future<AuthResponse> signUpWithEmail(
+    String email,
+    String password, {
+    Map<String, dynamic>? data,
+  }) =>
+      _c.auth.signUp(email: email, password: password, data: data);
+
+  Future<ResendResponse> resendSignupConfirmation(String email) =>
+      _c.auth.resend(type: OtpType.signup, email: email);
 
   Future<AuthResponse> signInWithGoogle() async {
     final GoogleSignIn googleSignIn = GoogleSignIn(
       clientId: kIsWeb ? AppConfig.googleWebClientId : null,
       serverClientId: AppConfig.googleWebClientId,
     );
+    // Clear cached Google session + Play Services grant so the account picker always prompts
+    try {
+      await googleSignIn.signOut();
+    } catch (_) {}
+    try {
+      await googleSignIn.disconnect();
+    } catch (_) {}
     final googleUser = await googleSignIn.signIn();
     if (googleUser == null) {
       throw Exception('Google sign-in was cancelled');
@@ -56,7 +70,18 @@ class AuthRepository {
     return res;
   }
 
-  Future<void> signOut() => _c.auth.signOut();
+  Future<bool> signInWithApple() =>
+      _c.auth.signInWithOAuth(OAuthProvider.apple);
+
+  Future<void> signOut() async {
+    try {
+      await GoogleSignIn(
+        clientId: kIsWeb ? AppConfig.googleWebClientId : null,
+        serverClientId: AppConfig.googleWebClientId,
+      ).signOut();
+    } catch (_) {}
+    await _c.auth.signOut();
+  }
 
   Future<Profile?> fetchProfile(String uid) async {
     final row = await _c.from('profiles').select().eq('id', uid).maybeSingle();

@@ -9,25 +9,19 @@ import '../features/auth/onboarding_flow_screen.dart';
 import '../features/auth/otp_screen.dart';
 import '../features/auth/register_screen.dart';
 import '../features/auth/splash_screen.dart';
-import '../features/doctor/appointments_screen.dart';
 import '../features/doctor/chat_screens.dart';
-import '../features/doctor/clinic_screen.dart';
-import '../features/doctor/dashboard_screen.dart';
 import '../features/doctor/followups_screen.dart';
 import '../features/doctor/lab_referral_screen.dart';
 import '../features/doctor/opd_analytics_screen.dart';
 import '../features/doctor/opd_queue_screen.dart';
 import '../features/doctor/patient_detail_screen.dart';
-import '../features/doctor/patients_screen.dart';
 import '../features/doctor/pediatric_calc_screen.dart';
 import '../features/doctor/prescribe_screen.dart';
 import '../features/doctor/vaccine_inventory_screen.dart';
 import '../features/parent/add_child_screen.dart';
 import '../features/parent/appointment_confirmed_screen.dart';
-import '../features/parent/appointments_screen.dart';
 import '../features/parent/book_appointment_screen.dart';
 import '../features/parent/emergency_screen.dart';
-import '../features/parent/home_screen.dart';
 import '../features/parent/join_clinic_screen.dart';
 import '../features/parent/med_tracker_screen.dart';
 import '../features/parent/milestones_screen.dart';
@@ -38,6 +32,8 @@ import '../features/parent/thin_screens.dart';
 import '../features/parent/vaccine_tracker_screen.dart';
 import '../features/parent/visits_screen.dart';
 import '../features/shared/prescription_screen.dart';
+import '../features/shared/subscription_screen.dart';
+import '../features/shared/swipe_portal_shell.dart';
 import '../models/models.dart';
 import '../providers.dart';
 
@@ -45,6 +41,7 @@ import '../providers.dart';
 class _RouterRefresh extends ChangeNotifier {
   _RouterRefresh(this._ref) {
     _ref.listen<UserRole?>(currentUserRoleProvider, (_, __) => notifyListeners());
+    _ref.listen<String>(activeDoctorIdProvider, (_, __) => notifyListeners());
     _ref.listen<String?>(userIdProvider, (_, __) => notifyListeners());
     _ref.listen<AsyncValue<Profile?>>(profileProvider, (_, __) => notifyListeners());
   }
@@ -55,6 +52,8 @@ class _RouterRefresh extends ChangeNotifier {
     final loc = state.matchedLocation;
     final userRole = _ref.read(currentUserRoleProvider);
     final uid = _ref.read(userIdProvider);
+    final remoteRole = uid != null ? _ref.read(profileProvider).valueOrNull?.role : null;
+    final effectiveRole = remoteRole ?? userRole;
 
     final isPublicRoute = loc == '/splash' ||
         loc == '/onboarding' ||
@@ -69,51 +68,35 @@ class _RouterRefresh extends ChangeNotifier {
       return null;
     }
 
-    // 1. Strict RBAC: Doctor Role Enforcement
-    if (userRole == UserRole.doctor) {
+    final activeDocId = _ref.read(activeDoctorIdProvider);
+    final hasLocalDoctorSession =
+        effectiveRole == UserRole.doctor && activeDocId.isNotEmpty;
+
+    // 1. Require active Supabase session on all protected routes
+    //    (unless a verified local dev doctor session is active)
+    if (uid == null && !hasLocalDoctorSession) {
+      return '/choose-role';
+    }
+
+    // 2. Strict RBAC: Doctor Role Enforcement
+    if (effectiveRole == UserRole.doctor) {
       // Doctor is strictly forbidden from accessing Parent portals
-      if (loc.startsWith('/parent')) {
-        return '/doctor/dashboard';
-      }
-      if (loc == '/') {
+      if (loc.startsWith('/parent') || loc == '/') {
         return '/doctor/dashboard';
       }
       return null;
     }
 
-    // 2. Strict RBAC: Parent Role Enforcement
-    if (userRole == UserRole.parent) {
+    // 3. Strict RBAC: Parent Role Enforcement
+    if (effectiveRole == UserRole.parent) {
       // Parent is strictly forbidden from accessing Doctor clinical portals
-      if (loc.startsWith('/doctor')) {
-        return '/parent/home';
-      }
-      if (loc == '/') {
+      if (loc.startsWith('/doctor') || loc == '/') {
         return '/parent/home';
       }
       return null;
     }
 
-    // 3. Remote Supabase Profile fallback if set
-    if (uid != null) {
-      final profile = _ref.read(profileProvider);
-      final p = profile.valueOrNull;
-      if (p != null) {
-        if (p.role == UserRole.doctor && loc.startsWith('/parent')) {
-          return '/doctor/dashboard';
-        }
-        if (p.role == UserRole.parent && loc.startsWith('/doctor')) {
-          return '/parent/home';
-        }
-      }
-    }
-
-    if (uid == null && !isPublicRoute && userRole == null) {
-      // Allow unrestricted direct preview if browsing without explicit auth
-      if (loc.startsWith('/parent') || loc.startsWith('/doctor')) return null;
-      return '/splash';
-    }
-
-    return null;
+    return '/choose-role';
   }
 }
 
@@ -152,11 +135,47 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) => OtpScreen(phone: (state.extra as String?) ?? ''),
       ),
 
-      // 8. Parent Home Dashboard
-      GoRoute(path: '/parent/home', builder: (_, __) => const ParentHomeScreen()),
+      // Parent Swipeable 4-Tab Shell (Home, Visits, Children Hub, Records)
+      ShellRoute(
+        builder: (context, state, _) => ParentSwipeShell(
+          initialIndex:
+              ParentSwipeShell.indexForLocation(state.matchedLocation),
+        ),
+        routes: [
+          GoRoute(
+            path: '/parent/home',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: '/parent/appointments',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: '/parent/add-child',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: '/parent/records',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+        ],
+      ),
 
-      // 9. Add Child
-      GoRoute(path: '/parent/add-child', builder: (_, __) => const AddChildScreen()),
+      // Parent Chat with Clinic / Pediatrician
+      GoRoute(
+        path: '/parent/chat',
+        builder: (_, __) => const ParentChatScreen(),
+      ),
+
+      // Explicit Add Child Form (when clicking Add Child button)
+      GoRoute(
+        path: '/parent/child/add',
+        builder: (_, __) => const AddChildScreen(forceAddForm: true),
+      ),
 
       // 10. Book Appointment - Select Department
       GoRoute(path: '/parent/book', builder: (_, __) => const BookAppointmentScreen()),
@@ -178,8 +197,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
 
-      // 13. Doctor Dashboard
-      GoRoute(path: '/doctor/dashboard', builder: (_, __) => const DoctorDashboardScreen()),
+      // Doctor Swipeable 4-Tab Shell (Dashboard, Patients, Visits, Clinic)
+      ShellRoute(
+        builder: (context, state, _) => DoctorSwipeShell(
+          initialIndex:
+              DoctorSwipeShell.indexForLocation(state.matchedLocation),
+        ),
+        routes: [
+          GoRoute(
+            path: '/doctor/dashboard',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: '/doctor/patients',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: '/doctor/appointments',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: '/doctor/clinic',
+            pageBuilder: (_, __) =>
+                const NoTransitionPage(child: SizedBox.shrink()),
+          ),
+        ],
+      ),
 
       // 14. Patient Details
       GoRoute(
@@ -199,12 +245,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         ],
       ),
 
-      // Parent Additional Screens (Vaccines, Growth, Visits, Records)
-      GoRoute(path: '/parent/appointments', builder: (_, __) => const ParentAppointmentsScreen()),
+      // Parent Additional Screens (Vaccines, Growth, Visits)
       GoRoute(path: '/parent/vaccines', builder: (_, __) => const VaccineTrackerScreen()),
       GoRoute(path: '/parent/growth', builder: (_, __) => const ParentGrowthScreen()),
       GoRoute(path: '/parent/visits', builder: (_, __) => const ParentVisitsScreen()),
-      GoRoute(path: '/parent/records', builder: (_, __) => const ParentRecordsScreen()),
       GoRoute(path: '/parent/profile', builder: (_, __) => const ProfileScreen()),
       GoRoute(path: '/parent/join-clinic', builder: (_, __) => const JoinClinicScreen()),
       GoRoute(path: '/parent/med-tracker', builder: (_, __) => const MedTrackerScreen()),
@@ -214,11 +258,8 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Doctor Additional Screens
       GoRoute(path: '/doctor/register', builder: (_, __) => const DoctorRegisterScreen()),
-      GoRoute(path: '/doctor/appointments', builder: (_, __) => const DoctorAppointmentsScreen()),
-      GoRoute(path: '/doctor/patients', builder: (_, __) => const PatientsScreen()),
       GoRoute(path: '/doctor/followups', builder: (_, __) => const FollowUpsScreen()),
       GoRoute(path: '/doctor/chat', builder: (_, __) => const ChatInboxScreen()),
-      GoRoute(path: '/doctor/clinic', builder: (_, __) => const ClinicScreen()),
       GoRoute(path: '/doctor/queue', builder: (_, __) => const OpdQueueScreen()),
       GoRoute(path: '/doctor/calc', builder: (_, __) => const PediatricCalcScreen()),
       GoRoute(path: '/doctor/inventory', builder: (_, __) => const VaccineInventoryScreen()),
@@ -233,6 +274,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/prescription/:id',
         builder: (_, state) => PrescriptionScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/subscription',
+        builder: (_, __) => const SubscriptionScreen(),
       ),
     ],
   );

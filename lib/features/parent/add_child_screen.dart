@@ -3,14 +3,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
+import '../../core/utils.dart';
 import '../../core/widgets.dart';
 import '../../models/models.dart';
+import '../../models/subscription_model.dart';
 import '../../providers.dart';
+import '../shared/subscription_screen.dart';
 import 'parent_bottom_nav.dart';
 
 class AddChildScreen extends ConsumerStatefulWidget {
-  const AddChildScreen({super.key});
+  const AddChildScreen({
+    super.key,
+    this.embedded = false,
+    this.forceAddForm = false,
+  });
+
+  final bool embedded;
+  final bool forceAddForm;
 
   @override
   ConsumerState<AddChildScreen> createState() => _AddChildScreenState();
@@ -92,10 +103,9 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
               primary: AppColors.primary,
               onPrimary: Colors.white,
-              onSurface: AppColors.ink,
             ),
           ),
           child: child!,
@@ -167,6 +177,20 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
     final conditionsStr = _selectedConditions.join(', ');
     final emergencyPhone = _emergencyPhoneController.text.trim();
 
+    final currentChildren = ref.read(childrenProvider).valueOrNull ??
+        ref.read(localChildrenProvider);
+    final subTier = ref.read(subscriptionProvider).tier;
+    if ((currentChildren?.length ?? 0) >= subTier.maxChildren) {
+      showUpgradeSheet(
+        context,
+        featureName: 'Multiple Child Profiles',
+        requiredTier: subTier == SubscriptionTier.basic
+            ? SubscriptionTier.plus
+            : SubscriptionTier.pro,
+      );
+      return;
+    }
+
     setState(() => _saving = true);
 
     try {
@@ -227,11 +251,13 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
       ref.invalidate(selectedChildProvider);
 
       if (mounted) {
+        Haptics.heavy();
+        showConfettiOverlay(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             backgroundColor: const Color(0xFF0F766E),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
             content: Row(
               children: [
                 const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
@@ -255,20 +281,41 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final List<Child> children =
+        ref.watch(childrenProvider).valueOrNull ?? ref.watch(localChildrenProvider);
+    final selectedId = ref.watch(selectedChildIdProvider);
+
+    if (!widget.forceAddForm && children.isNotEmpty) {
+      final activeChild = children.where((c) => c.id == selectedId).firstOrNull ??
+          children.first;
+      return _ChildrenHubView(
+        children: children,
+        activeChild: activeChild,
+        embedded: widget.embedded,
+      );
+    }
+
+    final isDark = AppColors.isDark(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: AppColors.ink),
-          onPressed: () => context.canPop() ? context.pop() : context.go('/parent/home'),
-        ),
+        leading: widget.embedded && children.isEmpty
+            ? null
+            : IconButton(
+                icon: Icon(Icons.arrow_back_ios_new_rounded,
+                    size: 20, color: Theme.of(context).colorScheme.onSurface),
+                onPressed: () =>
+                    context.canPop() ? context.pop() : context.go('/parent/home'),
+              ),
         title: Text(
           'Add Child Profile',
-          style: AppText.h2.copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+          style: AppText.h2.copyWith(
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).colorScheme.onSurface),
         ),
       ),
       body: SafeArea(
@@ -283,12 +330,16 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFFEFF5FF), Color(0xFFE0F2FE)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(22),
+                    gradient: isDark
+                        ? null
+                        : const LinearGradient(
+                            colors: [Color(0xFFEFF5FF), Color(0xFFE0F2FE)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                    color: isDark ? AppColors.darkCard : null,
+                    border: isDark ? Border.all(color: AppColors.darkLine) : null,
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
                     children: [
@@ -333,7 +384,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                     labelText: "Child's Full Name *",
                     hintText: 'e.g. Diya Sharma',
                     prefixIcon: const Icon(Icons.badge_outlined, color: AppColors.primary),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                   validator: (v) => (v == null || v.trim().isEmpty) ? "Enter child's full name" : null,
                 ),
@@ -360,7 +411,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                             ),
                           ),
                         ),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
                   ),
@@ -397,7 +448,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(6),
                     border: Border.all(color: AppColors.line),
                   ),
                   child: Column(
@@ -459,7 +510,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                           labelText: 'Height (cm)',
                           hintText: 'e.g. 92.5',
                           prefixIcon: const Icon(Icons.height_rounded, color: AppColors.primary),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                         ),
                       ),
                     ),
@@ -472,7 +523,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                           labelText: 'Birth Weight',
                           hintText: 'e.g. 3.2 kg',
                           prefixIcon: const Icon(Icons.child_care_rounded, color: AppColors.primary),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                         ),
                       ),
                     ),
@@ -501,7 +552,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                       backgroundColor: const Color(0xFFF8FAFC),
                       labelStyle: TextStyle(
                         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: isSelected ? const Color(0xFFDC2626) : AppColors.ink,
+                        color: isSelected ? const Color(0xFFDC2626) : Theme.of(context).colorScheme.onSurface,
                         fontSize: 13,
                       ),
                       onSelected: (_) => setState(() => _selectedBloodGroup = bg),
@@ -525,7 +576,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                       backgroundColor: const Color(0xFFF8FAFC),
                       labelStyle: TextStyle(
                         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: isSelected ? const Color(0xFFB45309) : AppColors.ink,
+                        color: isSelected ? const Color(0xFFB45309) : Theme.of(context).colorScheme.onSurface,
                         fontSize: 12.5,
                       ),
                       onSelected: (_) => _toggleAllergy(allergy),
@@ -549,7 +600,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                       backgroundColor: const Color(0xFFF8FAFC),
                       labelStyle: TextStyle(
                         fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                        color: isSelected ? AppColors.primary : AppColors.ink,
+                        color: isSelected ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
                         fontSize: 12.5,
                       ),
                       onSelected: (_) => _toggleCondition(cond),
@@ -571,7 +622,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                     labelText: 'Primary Pediatrician / Clinic',
                     hintText: 'e.g., Dr. Pediatrician • Children Clinic',
                     prefixIcon: const Icon(Icons.local_hospital_outlined, color: AppColors.primary),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -586,7 +637,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                           labelText: 'Emergency Contact',
                           hintText: 'e.g. Father (Bala)',
                           prefixIcon: const Icon(Icons.phone_outlined, color: AppColors.primary),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                         ),
                       ),
                     ),
@@ -598,7 +649,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                         decoration: InputDecoration(
                           labelText: 'Phone Number',
                           hintText: '+91 98765 43210',
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6)),
                         ),
                       ),
                     ),
@@ -614,7 +665,7 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
                     onPressed: _saving ? null : _handleSave,
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                     ),
                     child: _saving
                         ? const SizedBox(
@@ -634,7 +685,8 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: const ParentBottomNav(currentIndex: 2),
+      bottomNavigationBar:
+          widget.embedded ? null : const ParentBottomNav(currentIndex: 2),
     );
   }
 
@@ -654,16 +706,19 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
 
   Widget _buildGenderChoice(String value, String label, IconData icon) {
     final isSelected = _gender == value;
+    final isDark = AppColors.isDark(context);
     return InkWell(
       onTap: () => setState(() => _gender = value),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(6),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.primarySoft : Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          color: isSelected
+              ? (isDark ? AppColors.primary.withValues(alpha: 0.2) : AppColors.primarySoft)
+              : Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(6),
           border: Border.all(
-            color: isSelected ? AppColors.primary : AppColors.line,
+            color: isSelected ? AppColors.primary : Theme.of(context).dividerColor,
             width: isSelected ? 1.8 : 1.0,
           ),
         ),
@@ -676,12 +731,426 @@ class _AddChildScreenState extends ConsumerState<AddChildScreen> {
               label,
               style: TextStyle(
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                color: isSelected ? AppColors.primary : AppColors.ink,
+                color: isSelected ? AppColors.primary : Theme.of(context).colorScheme.onSurface,
                 fontSize: 14,
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// CHILDREN HEALTH HUB VIEW (When children are already added)
+// ============================================================================
+class _ChildrenHubView extends ConsumerWidget {
+  const _ChildrenHubView({
+    required this.children,
+    required this.activeChild,
+    required this.embedded,
+  });
+
+  final List<Child> children;
+  final Child activeChild;
+  final bool embedded;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = AppColors.isDark(context);
+    final rxAsync = ref.watch(prescriptionsProvider(activeChild.id));
+    final prescriptions = rxAsync.valueOrNull ?? const <Prescription>[];
+    final bmi = (activeChild.weightKg != null &&
+            activeChild.heightCm != null &&
+            activeChild.heightCm! > 0)
+        ? activeChild.weightKg! /
+            ((activeChild.heightCm! / 100) * (activeChild.heightCm! / 100))
+        : null;
+
+    return Scaffold(
+      appBar: AppBar(
+        automaticallyImplyLeading: false,
+        title: const Text('Children & Medications'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => context.push('/parent/child/add'),
+            icon: const Icon(Icons.add_rounded, size: 18),
+            label: const Text('Add Child', style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        children: [
+          // 1. Switch Between Children (when 1 or multiple)
+          SizedBox(
+            height: 62,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: children.length + 1,
+              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              itemBuilder: (context, idx) {
+                if (idx == children.length) {
+                  return InkWell(
+                    onTap: () => context.push('/parent/child/add'),
+                    borderRadius: BorderRadius.circular(6),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: isDark ? AppColors.darkCard : AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: AppColors.primary.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.person_add_alt_1_rounded,
+                              size: 18, color: AppColors.primary),
+                          const SizedBox(width: 6),
+                          Text(
+                            'New Child',
+                            style: AppText.bodyBold.copyWith(
+                              fontSize: 12.5,
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                final c = children[idx];
+                final isSelected = c.id == activeChild.id;
+                return InkWell(
+                  onTap: () {
+                    Haptics.selection();
+                    ref.read(selectedChildIdProvider.notifier).state = c.id;
+                  },
+                  borderRadius: BorderRadius.circular(6),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.primary
+                          : (isDark ? AppColors.darkCard : Colors.white),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.primary
+                            : (isDark ? AppColors.darkLine : AppColors.line),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 16,
+                          backgroundColor: isSelected
+                              ? Colors.white.withValues(alpha: 0.22)
+                              : AppColors.primarySoft,
+                          child: Text(
+                            c.name.isNotEmpty ? c.name[0].toUpperCase() : 'C',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: isSelected ? Colors.white : AppColors.primary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              c.name,
+                              style: AppText.bodyBold.copyWith(
+                                fontSize: 13,
+                                color: isSelected
+                                    ? Colors.white
+                                    : Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                            Text(
+                              c.age,
+                              style: AppText.small.copyWith(
+                                fontSize: 11,
+                                color: isSelected ? Colors.white70 : AppColors.muted,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // 2. Active Child Summary & Vitals Card
+          AppCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.asset(
+                        'assets/images/avatar_child.png',
+                        width: 54,
+                        height: 54,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  activeChild.name,
+                                  style: AppText.h2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (activeChild.bloodGroup != null) ...[
+                                const SizedBox(width: 8),
+                                StatusPill(activeChild.bloodGroup!, tone: Tone.info),
+                              ],
+                            ],
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${activeChild.age} • ${activeChild.gender[0].toUpperCase()}${activeChild.gender.substring(1)} • Born ${fmtDate(activeChild.dob)}',
+                            style: AppText.small,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                const Divider(),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _MetricTile(
+                        label: 'Weight',
+                        value: activeChild.weightKg != null
+                            ? '${numFmt(activeChild.weightKg!)} kg'
+                            : 'Not set',
+                        icon: Icons.monitor_weight_outlined,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MetricTile(
+                        label: 'Height',
+                        value: activeChild.heightCm != null
+                            ? '${numFmt(activeChild.heightCm!)} cm'
+                            : 'Not set',
+                        icon: Icons.height_rounded,
+                        color: AppColors.mint,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: _MetricTile(
+                        label: 'BMI',
+                        value: bmi != null ? bmi.toStringAsFixed(1) : '—',
+                        icon: Icons.speed_rounded,
+                        color: AppColors.purple,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // 3. Current Medications & Prescriptions
+          SectionHeader(
+            'Current Medications (${prescriptions.fold<int>(0, (sum, rx) => sum + rx.items.length)})',
+            action: 'Med Tracker',
+            onAction: () => context.push('/parent/med-tracker'),
+          ),
+          if (prescriptions.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  const IconBadge(
+                    icon: Icons.medication_outlined,
+                    color: AppColors.muted,
+                    size: 40,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('No active prescriptions', style: AppText.bodyBold),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Prescriptions sent by ${activeChild.name}\'s pediatrician will appear here automatically.',
+                          style: AppText.small,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            for (final rx in prescriptions)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: InkWell(
+                  onTap: () => context.push('/prescription/${rx.id}'),
+                  borderRadius: BorderRadius.circular(6),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const IconBadge(
+                              icon: Icons.medication_liquid_rounded,
+                              color: AppColors.primary,
+                              size: 38,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    rx.diagnosis?.isNotEmpty == true
+                                        ? rx.diagnosis!
+                                        : 'Pediatric Prescription',
+                                    style: AppText.h3,
+                                  ),
+                                  Text(
+                                    '${rx.doctorName ?? 'Pediatrician'} • ${fmtDate(rx.createdAt)}',
+                                    style: AppText.small,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.picture_as_pdf_outlined,
+                                size: 18, color: AppColors.primary),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        for (final item in rx.items)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 48, bottom: 4),
+                            child: Text(
+                              '• ${item.name} — ${item.doseLabel} (${item.scheduleLabel})',
+                              style: AppText.small.copyWith(
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                            ),
+                          ),
+                        const SizedBox(height: 6),
+                        const Divider(),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          const SizedBox(height: 10),
+
+          // 4. Clinical & Emergency Details (clean open rows, no enclosing card)
+          const SectionHeader('Medical & Emergency Details'),
+          InfoRow('Allergies', activeChild.allergies ?? 'None recorded'),
+          InfoRow('Conditions', activeChild.chronicConditions ?? 'None'),
+          if (activeChild.birthWeightKg != null)
+            InfoRow('Birth Weight', '${numFmt(activeChild.birthWeightKg!)} kg'),
+          InfoRow('Pediatrician', activeChild.pediatrician ?? 'Not assigned'),
+          InfoRow('Emergency', activeChild.emergencyContact ?? 'Not set'),
+          const SizedBox(height: 8),
+          const Divider(),
+          const SizedBox(height: 14),
+
+          // 5. Quick Care Links for this Child
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: 'Vaccines',
+                  icon: Icons.vaccines_outlined,
+                  kind: AppButtonKind.outline,
+                  height: 46,
+                  onPressed: () => context.push('/parent/vaccines'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: AppButton(
+                  label: 'Growth Chart',
+                  icon: Icons.show_chart_rounded,
+                  kind: AppButtonKind.outline,
+                  height: 46,
+                  onPressed: () => context.push('/parent/growth'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      bottomNavigationBar: embedded ? null : const ParentBottomNav(currentIndex: 2),
+    );
+  }
+}
+
+class _MetricTile extends StatelessWidget {
+  const _MetricTile({
+    required this.label,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 14, color: color),
+              const SizedBox(width: 4),
+              Text(label, style: AppText.small.copyWith(fontSize: 11)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: AppText.bodyBold.copyWith(fontSize: 13.5),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

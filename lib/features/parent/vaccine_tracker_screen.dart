@@ -327,7 +327,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
       SnackBar(
         backgroundColor: const Color(0xFF0F766E),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
         content: Row(
           children: [
             const Icon(Icons.check_circle_rounded,
@@ -360,9 +360,9 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(6))),
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(
           left: 22,
@@ -390,7 +390,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                   decoration: BoxDecoration(
                     color:
                         item.isDone ? AppColors.mintSoft : AppColors.lavender,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(
                     item.isDone
@@ -422,7 +422,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: AppColors.line),
               ),
               child: Column(
@@ -456,7 +456,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                   prefixIcon: const Icon(Icons.local_hospital_outlined,
                       color: AppColors.primary),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 12),
@@ -468,7 +468,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                   prefixIcon: const Icon(Icons.qr_code_outlined,
                       color: AppColors.primary),
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 20),
@@ -480,7 +480,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                         backgroundColor: AppColors.primary,
                         padding: const EdgeInsets.symmetric(vertical: 13),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
+                            borderRadius: BorderRadius.circular(6)),
                       ),
                       icon: const Icon(Icons.check_circle_outline_rounded,
                           size: 18),
@@ -500,7 +500,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                       padding: const EdgeInsets.symmetric(
                           vertical: 13, horizontal: 12),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(6)),
                     ),
                     onPressed: () async {
                       final picked = await showDatePicker(
@@ -531,7 +531,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                     side: const BorderSide(color: Color(0xFFFCA5A5)),
                     padding: const EdgeInsets.symmetric(vertical: 13),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(6)),
                   ),
                   icon: const Icon(Icons.undo_rounded, size: 18),
                   label: const Text('Undo - Mark as Pending',
@@ -561,9 +561,9 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(6))),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setModalState) => Padding(
           padding: EdgeInsets.only(
@@ -596,7 +596,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                   labelText: 'Vaccine Name',
                   hintText: 'e.g. Japanese Encephalitis / Rabies',
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 12),
@@ -606,7 +606,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                   labelText: 'Protects Against',
                   hintText: 'e.g. Viral Encephalitis transmission',
                   border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(6)),
                 ),
               ),
               const SizedBox(height: 12),
@@ -634,7 +634,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                       suffixIcon: const Icon(Icons.calendar_month_rounded,
                           color: AppColors.primary),
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14)),
+                          borderRadius: BorderRadius.circular(6)),
                     ),
                   ),
                 ),
@@ -647,7 +647,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                     backgroundColor: AppColors.primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                        borderRadius: BorderRadius.circular(6)),
                   ),
                   onPressed: () {
                     final name = nameCtrl.text.trim();
@@ -689,9 +689,9 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(6))),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(22),
         child: Column(
@@ -724,7 +724,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.lavender.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(6),
               ),
               child: Column(
                 children: [
@@ -758,7 +758,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(6)),
                 ),
                 icon: const Icon(Icons.share_rounded, size: 18),
                 label: const Text('Share / Export Immunization Certificate',
@@ -795,10 +795,10 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
         ),
         Expanded(
           child: Text(value,
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.ink)),
+                  color: Theme.of(context).colorScheme.onSurface)),
         ),
       ],
     );
@@ -850,13 +850,13 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                     ),
                     const SizedBox(height: 20),
                     FilledButton.icon(
-                      onPressed: () => context.push('/parent/add-child'),
+                      onPressed: () => context.push('/parent/child/add'),
                       icon: const Icon(Icons.add_rounded),
                       label: const Text('Add Child Profile'),
                       style: FilledButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                            borderRadius: BorderRadius.circular(6)),
                       ),
                     ),
                   ],
@@ -898,21 +898,21 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
         }
 
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           appBar: AppBar(
-            backgroundColor: Colors.white,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             elevation: 0,
             scrolledUnderElevation: 0,
             centerTitle: true,
             leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 20, color: AppColors.ink),
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 20, color: Theme.of(context).colorScheme.onSurface),
               onPressed: () => context.pop(),
             ),
             title: Text(
               'Vaccine Tracker',
               style: AppText.h2
-                  .copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+                  .copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
             ),
             actions: [
               IconButton(
@@ -942,12 +942,12 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: AppColors.lavender.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(6),
                     ),
                     child: Row(
                       children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(6),
                           child: Image.asset(
                             'assets/images/avatar_child.png',
                             width: 48,
@@ -1008,7 +1008,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                           IconButton(
                             icon: const Icon(Icons.person_add_outlined,
                                 color: AppColors.primary, size: 20),
-                            onPressed: () => context.push('/parent/add-child'),
+                            onPressed: () => context.push('/parent/child/add'),
                           ),
                       ],
                     ),
@@ -1024,7 +1024,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(6),
                       boxShadow: [
                         BoxShadow(
                             color: AppColors.primary.withValues(alpha: 0.25),
@@ -1124,7 +1124,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                       contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16, vertical: 12),
                       border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(6),
                           borderSide: const BorderSide(color: AppColors.line)),
                     ),
                   ),
@@ -1149,7 +1149,7 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
                               fontWeight: isSelected
                                   ? FontWeight.w800
                                   : FontWeight.w600,
-                              color: isSelected ? Colors.white : AppColors.ink,
+                              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
                               fontSize: 12,
                             ),
                             onSelected: (_) =>
@@ -1266,12 +1266,12 @@ class _VaccineTrackerScreenState extends ConsumerState<VaccineTrackerScreen> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () => _openVaccineSheet(item),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(6),
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: AppColors.line.withValues(alpha: 0.8)),
               boxShadow: [
                 BoxShadow(

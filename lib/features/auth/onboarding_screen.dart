@@ -148,12 +148,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: InkWell(
                       onTap: () => setState(() => _department = dept),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(6),
                       child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: isSel ? dept.color.withValues(alpha: 0.1) : Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(6),
                           border: Border.all(
                             color: isSel ? dept.color : AppColors.line,
                             width: isSel ? 1.8 : 1,
@@ -177,7 +177,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                   Text(
                                     dept.displayName,
                                     style: AppText.bodyBold.copyWith(
-                                      color: isSel ? dept.color : AppColors.ink,
+                                      color: isSel ? dept.color : Theme.of(context).colorScheme.onSurface,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -307,7 +307,7 @@ class _RoleCard extends StatelessWidget {
             background: selected ? AppColors.navyLight : AppColors.orangeSoft,
           ),
           const SizedBox(height: 14),
-          Text(title, style: AppText.h2.copyWith(color: selected ? Colors.white : AppColors.ink)),
+          Text(title, style: AppText.h2.copyWith(color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface)),
           const SizedBox(height: 4),
           Text(subtitle,
               style: AppText.small.copyWith(color: selected ? Colors.white70 : AppColors.muted)),

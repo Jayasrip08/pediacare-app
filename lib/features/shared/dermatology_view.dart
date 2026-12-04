@@ -152,7 +152,7 @@ class _DermaComparisonCardState extends State<_DermaComparisonCard> {
                     height: 140,
                     decoration: BoxDecoration(
                       color: const Color(0xFFFCE4EC),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: const Color(0xFFF48FB1)),
                     ),
                     child: Stack(
@@ -195,7 +195,7 @@ class _DermaComparisonCardState extends State<_DermaComparisonCard> {
                     height: 140,
                     decoration: BoxDecoration(
                       color: const Color(0xFFE8F5E9),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: const Color(0xFF81C784)),
                     ),
                     child: Stack(
@@ -472,7 +472,7 @@ class DermatologySessionsView extends ConsumerWidget {
                     ],
                     if (s.notes != null) ...[
                       const SizedBox(height: 6),
-                      Text(s.notes!, style: AppText.small.copyWith(color: AppColors.ink)),
+                      Text(s.notes!, style: AppText.small.copyWith(color: Theme.of(context).colorScheme.onSurface)),
                     ],
                   ],
                 ),

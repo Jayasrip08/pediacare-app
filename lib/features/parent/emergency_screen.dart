@@ -61,9 +61,9 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
       ),
       builder: (ctx) => Padding(
         padding: const EdgeInsets.all(22),
@@ -90,8 +90,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                color: Theme.of(context).cardColor,
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: AppColors.line),
                 boxShadow: [
                   BoxShadow(
@@ -99,8 +99,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                       blurRadius: 10),
                 ],
               ),
-              child: const Icon(Icons.qr_code_2_rounded,
-                  size: 140, color: AppColors.ink),
+              child: Icon(Icons.qr_code_2_rounded,
+                  size: 140, color: Theme.of(context).colorScheme.onSurface),
             ),
             const SizedBox(height: 16),
             Text(
@@ -108,10 +108,10 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                   ? '${currentChild.name} • Blood Group: ${currentChild.bloodGroup?.isNotEmpty == true ? currentChild.bloodGroup! : "Not Recorded"}\nEmergency Contact: ${currentChild.emergencyContact ?? currentChild.parentPhone ?? "None recorded"}'
                   : 'Emergency Medical Pass • No child profile selected',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
-                  color: AppColors.ink,
+                  color: Theme.of(context).colorScheme.onSurface,
                   height: 1.4),
             ),
             const SizedBox(height: 16),
@@ -122,7 +122,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                   backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                      borderRadius: BorderRadius.circular(6)),
                 ),
                 onPressed: () => Navigator.pop(ctx),
                 child: const Text('Close Pass',
@@ -143,21 +143,21 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
         selectedChild ?? (allChildren.isNotEmpty ? allChildren.first : null);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              size: 20, color: AppColors.ink),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              size: 20, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () => context.pop(),
         ),
         title: Text(
           'Emergency SOS & First Aid',
           style: AppText.h2
-              .copyWith(fontWeight: FontWeight.w800, color: AppColors.ink),
+              .copyWith(fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface),
         ),
       ),
       body: SafeArea(
@@ -175,7 +175,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(6),
                   boxShadow: [
                     BoxShadow(
                       color: AppColors.danger.withValues(alpha: 0.35),
@@ -276,8 +276,8 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(18),
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(6),
                   border:
                       Border.all(color: AppColors.line.withValues(alpha: 0.8)),
                   boxShadow: [
@@ -293,7 +293,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                           Row(
                             children: [
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(6),
                                 child: Image.asset(
                                   'assets/images/avatar_child.png',
                                   width: 52,
@@ -374,7 +374,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                               currentChild.emergencyContact ??
                                   currentChild.parentPhone ??
                                   'Not Added',
-                              AppColors.ink),
+                              Theme.of(context).colorScheme.onSurface),
                         ],
                       )
                     : Column(
@@ -385,7 +385,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                           Text('No Child Profile Selected',
                               style: AppText.h3.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.ink)),
+                                  color: Theme.of(context).colorScheme.onSurface)),
                           const SizedBox(height: 4),
                           const Text(
                               'Add a child profile to generate emergency medical QR and SOS health pass.',
@@ -413,7 +413,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                     return InkWell(
                       onTap: () =>
                           setState(() => _firstAidTabController.index = i),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(6),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 8),
@@ -421,7 +421,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                           color: isSelected
                               ? AppColors.primary
                               : const Color(0xFFF1F5F9),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           _guides[i],
@@ -429,7 +429,7 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
                             fontSize: 12.5,
                             fontWeight:
                                 isSelected ? FontWeight.w700 : FontWeight.w600,
-                            color: isSelected ? Colors.white : AppColors.ink,
+                            color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ),
@@ -459,10 +459,10 @@ class _EmergencyScreenState extends ConsumerState<EmergencyScreen>
         const SizedBox(width: 8),
         Text(
           '$title: ',
-          style: const TextStyle(
+          style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 12.5,
-              color: AppColors.ink),
+              color: Theme.of(context).colorScheme.onSurface),
         ),
         Expanded(
           child: Text(
@@ -587,10 +587,10 @@ class _EmergencyDialButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(6),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(6),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Row(
@@ -607,10 +607,10 @@ class _EmergencyDialButton extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
+                    color: Theme.of(context).colorScheme.onSurface,
                     height: 1.25,
                   ),
                 ),
@@ -642,7 +642,7 @@ class _GuideCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(6),
         border: Border.all(color: AppColors.line),
       ),
       child: Column(
@@ -658,8 +658,8 @@ class _GuideCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text(
                   s,
-                  style: const TextStyle(
-                      fontSize: 13, color: AppColors.ink, height: 1.35),
+                  style: TextStyle(
+                      fontSize: 13, color: Theme.of(context).colorScheme.onSurface, height: 1.35),
                 ),
               )),
           const SizedBox(height: 10),
@@ -667,7 +667,7 @@ class _GuideCard extends StatelessWidget {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFFFEF2F2),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(6),
               border: Border.all(color: const Color(0xFFFECACA)),
             ),
             child: Row(

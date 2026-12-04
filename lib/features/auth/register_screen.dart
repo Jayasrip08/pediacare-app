@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/haptics.dart';
 import '../../core/theme.dart';
 import '../../core/utils.dart';
 import '../../core/widgets.dart';
+import '../../models/models.dart';
 import '../../providers.dart';
+import 'auth_vector_backdrop.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -34,13 +37,27 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   }
 
   Future<void> _handleSignUp() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      Haptics.medium();
+      return;
+    }
     setState(() => _loading = true);
     try {
       final auth = ref.read(authRepositoryProvider);
       final email = _emailController.text.trim();
       final password = _passwordController.text;
       final res = await auth.signUpWithEmail(email, password);
+      if (res.session == null) {
+        Haptics.medium();
+        if (mounted) {
+          showToast(
+            context,
+            'Account created! Please confirm your email, then sign in.',
+          );
+          context.go('/login?role=parent');
+        }
+        return;
+      }
       final uid = res.user?.id ?? ref.read(userIdProvider);
       if (uid != null) {
         await auth.createParentProfile(
@@ -48,11 +65,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           fullName: _nameController.text.trim(),
         );
       }
+      ref.read(currentUserRoleProvider.notifier).state = UserRole.parent;
+      Haptics.medium();
       if (mounted) {
         showToast(context, 'Account created successfully!');
         context.go('/parent/home');
       }
     } catch (e) {
+      Haptics.medium();
       if (mounted) {
         showToast(context, errorMessage(e), error: true);
       }
@@ -63,205 +83,139 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => context.go('/login'),
-        ),
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final isDark = AppColors.isDark(context);
+    const accent = Color(0xFF0D9488);
+
+    return AuthSplitScaffold(
+      kind: AuthHeroKind.signup,
+      heroFraction: 0.30,
+      accentColor: accent,
+      heroImagePath: 'assets/images/hero_parent_home.png',
+      heroSubtitle: 'Warm Home-First Child Care & Alerts',
+      onBack: () {
+        Haptics.light();
+        context.go('/login?role=parent');
+      },
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'SIGN UP',
+              style: AppText.h1.copyWith(
+                fontSize: 25,
+                fontWeight: FontWeight.w900,
+                letterSpacing: -0.4,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Track vaccines, WHO growth & clinic visits in one place',
+              style: AppText.small.copyWith(
+                color: isDark ? AppColors.darkMuted : AppColors.muted,
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            TextFormField(
+              controller: _nameController,
+              textCapitalization: TextCapitalization.words,
+              decoration: const InputDecoration(
+                labelText: 'Full Name',
+                prefixIcon: Icon(Icons.person_outline_rounded),
+              ),
+              validator: (v) =>
+                  v == null || v.trim().isEmpty ? 'Enter your full name' : null,
+            ),
+            const SizedBox(height: 12),
+
+            TextFormField(
+              controller: _emailController,
+              keyboardType: TextInputType.emailAddress,
+              decoration: const InputDecoration(
+                labelText: 'Email Address',
+                hintText: 'Yourname@gmail.com',
+                prefixIcon: Icon(Icons.mail_outline_rounded),
+              ),
+              validator: (v) =>
+                  v == null || !v.contains('@') ? 'Enter a valid email' : null,
+            ),
+            const SizedBox(height: 12),
+
+            TextFormField(
+              controller: _phoneController,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(
+                labelText: 'Phone Number',
+                prefixIcon: Icon(Icons.phone_outlined),
+              ),
+              validator: (v) => v == null || v.trim().length < 10
+                  ? 'Enter valid phone number'
+                  : null,
+            ),
+            const SizedBox(height: 12),
+
+            TextFormField(
+              controller: _passwordController,
+              obscureText: _obscure,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: 'Strong Password (min 8 characters)',
+                prefixIcon: const Icon(Icons.lock_outline_rounded),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                    size: 20,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+              validator: validateStrongPassword,
+            ),
+            PasswordStrengthMeter(password: _passwordController.text),
+            const SizedBox(height: 20),
+
+            AuthGradientButton(
+              label: 'Create Parent Account',
+              loading: _loading,
+              colors: const [Color(0xFF0D9488), Color(0xFF0284C7)],
+              onPressed: _handleSignUp,
+            ),
+            const SizedBox(height: 18),
+
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                const SizedBox(height: 8),
-                // Pediacare Logo inside Main Screen
-                Center(
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    width: 170,
-                    height: 80,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                const SizedBox(height: 20),
                 Text(
-                  'Create Parent Account',
-                  style: AppText.h1.copyWith(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.ink,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Join Pediacare to manage your\nchild\'s healthcare',
+                  'Already have an account? ',
                   style: AppText.body.copyWith(
-                    color: AppColors.muted,
-                    fontSize: 14,
-                    height: 1.4,
+                    color: isDark ? AppColors.darkMuted : AppColors.muted,
+                    fontSize: 13.5,
                   ),
                 ),
-                const SizedBox(height: 32),
-
-                // Full Name
-                TextFormField(
-                  controller: _nameController,
-                  decoration: _inputDecoration(
-                    hint: 'Full Name',
-                    icon: Icons.person_outline_rounded,
-                  ),
-                  validator: (v) =>
-                      v == null || v.trim().isEmpty ? 'Enter your full name' : null,
-                ),
-                const SizedBox(height: 16),
-
-                // Email Address
-                TextFormField(
-                  controller: _emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: _inputDecoration(
-                    hint: 'Email Address',
-                    icon: Icons.mail_outline_rounded,
-                  ),
-                  validator: (v) =>
-                      v == null || !v.contains('@') ? 'Enter a valid email' : null,
-                ),
-                const SizedBox(height: 16),
-
-                // Phone Number
-                TextFormField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  decoration: _inputDecoration(
-                    hint: 'Phone Number',
-                    icon: Icons.phone_outlined,
-                  ),
-                  validator: (v) =>
-                      v == null || v.trim().length < 10 ? 'Enter valid phone number' : null,
-                ),
-                const SizedBox(height: 16),
-
-                // Password
-                TextFormField(
-                  controller: _passwordController,
-                  obscureText: _obscure,
-                  decoration: _inputDecoration(
-                    hint: 'Password',
-                    icon: Icons.lock_outline_rounded,
-                    suffixIcon: IconButton(
-                      icon: Icon(
-                        _obscure
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: AppColors.muted,
-                        size: 20,
-                      ),
-                      onPressed: () => setState(() => _obscure = !_obscure),
+                GestureDetector(
+                  onTap: () {
+                    Haptics.light();
+                    context.go('/login?role=parent');
+                  },
+                  child: const Text(
+                    'Sign in',
+                    style: TextStyle(
+                      color: accent,
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  validator: (v) =>
-                      v == null || v.length < 6 ? 'Password must be at least 6 characters' : null,
                 ),
-                const SizedBox(height: 32),
-
-                // Sign Up Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _loading ? null : _handleSignUp,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                    child: _loading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const Text(
-                            'Sign Up',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // Already have an account? Login
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Already have an account? ',
-                      style: AppText.body.copyWith(
-                        color: AppColors.muted,
-                        fontSize: 13.5,
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => context.go('/login'),
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 24),
               ],
             ),
-          ),
+          ],
         ),
-      ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hint,
-    required IconData icon,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hint,
-      prefixIcon: Icon(icon, color: AppColors.muted, size: 20),
-      suffixIcon: suffixIcon,
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.line),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.6),
       ),
     );
   }

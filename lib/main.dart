@@ -4,9 +4,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config.dart';
+import 'data/local_storage_service.dart';
+import 'data/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await LocalStorageService.instance.init();
+  await NotificationService.instance.init();
 
   if (!AppConfig.isConfigured) {
     runApp(const ConfigErrorApp());
